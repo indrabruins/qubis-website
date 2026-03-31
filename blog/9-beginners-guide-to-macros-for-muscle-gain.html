@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Beginner's Guide to Macros for Muscle Gain | Qubis Blog</title>
+  <meta name="description" content="A complete beginner's guide to protein, carbs, and fats for muscle gain. Learn exactly how to calculate your macros and why each one matters for building muscle.">
+  <link rel="canonical" href="https://qubis.app/blog/9-beginners-guide-to-macros-for-muscle-gain.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <meta property="og:title" content="Beginner's Guide to Macros for Muscle Gain">
+  <meta property="og:description" content="The definitive macro guide for lifters: how much protein, carbs, and fat you need, and how to calculate it all step by step.">
+  <meta property="og:type" content="article">
+  <style>
+    :root {
+      --bg: #0A0F1E;
+      --surface: #111827;
+      --surface-2: #1a2540;
+      --border: #1e2d4a;
+      --text-primary: #f0f4ff;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #00D4FF;
+      --accent-hover: #00b8e0;
+      --accent-light: rgba(0,212,255,0.08);
+      --accent-border: rgba(0,212,255,0.25);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 10px;
+      --radius-lg: 14px;
+      --shadow: 0 2px 8px rgba(0,0,0,0.4);
+      --shadow-lg: 0 8px 24px rgba(0,0,0,0.5);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --content-width: 720px;
+    }
+    body { background: var(--bg); color: var(--text-primary); }
+    .site-header { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .site-logo { color: var(--accent); }
+    .site-logo span { color: var(--text-primary); }
+    .site-nav a { color: var(--text-secondary); }
+    .site-nav a:hover { color: var(--accent); }
+    .article-header { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .article-meta { color: var(--text-muted); }
+    .article-meta .tag { background: var(--accent-light); color: var(--accent); border: 1px solid var(--accent-border); }
+    .article-title { color: var(--text-primary); }
+    .article-description { color: var(--text-secondary); }
+    .read-time { background: var(--surface-2); border: 1px solid var(--border); color: var(--text-muted); }
+    .share-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text-secondary); }
+    .share-btn:hover { background: var(--accent); border-color: var(--accent); color: #000; }
+    .prose h2 { color: var(--accent); border-top-color: var(--accent); }
+    .prose h3 { color: var(--text-primary); }
+    .prose p { color: var(--text-secondary); }
+    .prose strong { color: var(--text-primary); }
+    .prose ul, .prose ol { color: var(--text-secondary); }
+    .prose li { color: var(--text-secondary); }
+    .prose blockquote { background: var(--accent-light); border-left-color: var(--accent); color: var(--text-secondary); }
+    .short-answer { background: linear-gradient(135deg, #00D4FF 0%, #0080ff 100%); }
+    .short-answer h2 { color: rgba(0,0,0,0.5) !important; }
+    .short-answer p { color: #000 !important; }
+    .why-matters { background: var(--surface-2); border: 1px solid var(--border); color: var(--text-secondary); }
+    .mistakes-list li { background: var(--surface); border: 1px solid var(--border); }
+    .mistakes-list .mistake-icon { background: rgba(239,68,68,0.15); color: #f87171; }
+    .faq-item { border-color: var(--border); }
+    .faq-q { color: var(--text-primary); }
+    .faq-a { color: var(--text-secondary); }
+    .sources { background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); }
+    .share-bar-bottom { border-top-color: var(--border); }
+    .cta-banner { background: linear-gradient(135deg, #00D4FF 0%, #0066ff 100%); }
+    .site-footer { background: var(--surface); border-top: 1px solid var(--border); color: var(--text-muted); }
+    .site-footer a { color: var(--accent); }
+    .blog-hero { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .blog-hero h1 { color: var(--text-primary); }
+    .blog-hero p { color: var(--text-secondary); }
+    .post-card { background: var(--surface); border: 1px solid var(--border); }
+    .post-card:hover { border-color: var(--accent); }
+    .post-card-number { background: var(--accent-light); color: var(--accent); }
+    .post-card-title { color: var(--text-primary); }
+    .post-card-meta { color: var(--text-muted); }
+    .post-card-arrow { color: var(--text-muted); }
+    .post-card:hover .post-card-arrow { color: var(--accent); }
+    .back-link { color: var(--text-muted); }
+    .back-link:hover { color: var(--accent); }
+    .macro-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      margin: 16px 0;
+    }
+    .macro-card h3 { margin-top: 0 !important; }
+    .macro-card.protein h3 { color: #00D4FF; }
+    .macro-card.carbs h3 { color: #10b981; }
+    .macro-card.fats h3 { color: #f59e0b; }
+    .macro-card p { margin-bottom: 0 !important; }
+    .calculator-box {
+      background: var(--surface);
+      border: 2px solid var(--accent-border);
+      border-radius: var(--radius-lg);
+      padding: 24px 28px;
+      margin: 28px 0;
+    }
+    .calculator-box h3 { margin-top: 0 !important; color: var(--accent); }
+    .calc-step {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 14px;
+      align-items: flex-start;
+    }
+    .calc-step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #000;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .calc-step-content { font-size: 0.93rem; color: var(--text-secondary); }
+    .calc-step-content strong { color: var(--accent); }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How much protein do I need to build muscle?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "You need 1.6–2.2 grams of protein per kilogram of bodyweight per day to maximize muscle growth. For a 75kg lifter, that is 120–165g of protein daily. The evidence for muscle growth plateaus at approximately 2.2g/kg; consuming more than this does not produce additional muscle and may displace carbs and fats needed for training performance."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Are carbs necessary for building muscle?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Carbohydrates are the primary fuel source for high-intensity resistance training. Training with inadequate glycogen (stored carbohydrate) forces your body to use protein for energy — protein that should be going to muscle repair. Consume 4–6g of carbs per kilogram of bodyweight daily when training hard. Prioritize carbs around your training window and fill the rest of your daily carb intake around your other meals."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How much fat should I eat when building muscle?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Consume a minimum of 0.5–1g of fat per kilogram of bodyweight daily to support hormone production — testosterone and growth hormone both require dietary fat to be synthesized. For most lifters, 20–30% of total daily calories from fat is optimal. Going below 15% of calories from fat risks lowering testosterone and impairing recovery."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Should I count calories or macros first?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "For muscle gain, prioritize protein first, then fill the remaining calories with carbs and fats in whatever ratio you prefer and tolerate best. Calories matter for body composition, but protein is the non-negotiable foundation. If you must choose between hitting your protein target and hitting your calorie target, hit the protein. Use a calorie target as a guide, not a strict law — a 5–10% variance in either direction will not meaningfully affect your results."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+
+  <!-- Site Header -->
+  <header class="site-header">
+    <div class="container">
+      <a href="https://qubis.app" class="site-logo">Qubis<span>.app</span></a>
+      <nav class="site-nav">
+        <a href="https://qubis.app">App</a>
+        <a href="https://qubis.app/blog/">Blog</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Article Header -->
+  <section class="article-header">
+    <div class="container">
+      <div class="article-meta">
+        <span class="tag">Nutrition</span>
+        <span>6 min read</span>
+        <span>Evidence-Based</span>
+      </div>
+      <h1 class="article-title">Beginner's Guide to Macros for Muscle Gain</h1>
+      <p class="article-description">Everything you need to know about protein, carbohydrates, and dietary fat for building muscle — including exact numbers, a step-by-step macro calculator, and common beginner mistakes.</p>
+      <span class="read-time">⏱ 6 min read</span>
+    </div>
+  </section>
+
+  <!-- Article Body -->
+  <main class="article-body">
+    <div class="container">
+
+      <!-- Share bar -->
+      <div class="share-bar" style="margin-bottom:28px;">
+        <span class="share-label">Share:</span>
+        <button class="share-btn" onclick="navigator.clipboard.writeText(window.location.href); this.textContent='✓'; setTimeout(()=>this.textContent='X',1500)" title="Copy link">X</button>
+        <a class="share-btn" href="https://twitter.com/intent/tweet?text=Beginner's%20Guide%20to%20Macros%20for%20Muscle%20Gain%20-%20Qubis&url=https://qubis.app/blog/9-beginners-guide-to-macros-for-muscle-gain.html" target="_blank" rel="noopener">𝕏</a>
+        <a class="share-btn" href="https://www.linkedin.com/sharing/share-offsite/?url=https://qubis.app/blog/9-beginners-guide-to-macros-for-muscle-gain.html" target="_blank" rel="noopener">in</a>
+      </div>
+
+      <div class="prose">
+
+        <!-- Short Answer -->
+        <div class="short-answer">
+          <h2>The Short Answer</h2>
+          <p>For building muscle, prioritize 1.6–2.2g of protein per kg of bodyweight daily, fill remaining calories with 4–6g/kg of carbohydrates and 0.5–1g/kg of dietary fat, targeting a modest calorie surplus of 200–350 kcal above your maintenance level. The exact ratio of carbs to fat within that framework is personal preference — both macronutrients are essential for performance and recovery, and neither is the enemy of muscle gain.</p>
+        </div>
+
+        <!-- Why It Matters -->
+        <div class="why-matters">
+          <strong>Why it matters:</strong> You cannot out-train a poor diet. Resistance training provides the mechanical stimulus for muscle growth, but the raw materials — amino acids from protein — and the energy substrate — carbohydrates — come entirely from food. A lifter with world-class programming and inadequate nutrition will build far less muscle than a lifter with solid programming and dialed-in nutrition. Macros are not a bodybuilding-specific concept; they are the practical framework for ensuring your body has the building blocks to construct new muscle tissue after every training session.
+        </div>
+
+        <!-- The Complete Guide -->
+        <h2>The Complete Guide</h2>
+
+        <h3>What Are Macros?</h3>
+        <p>Macronutrients — "macros" — are the three categories of nutrients that provide calories: protein (4 kcal/gram), carbohydrates (4 kcal/gram), and dietary fat (9 kcal/gram). Alcohol also provides calories (7 kcal/gram) but is not a macronutrient in the functional sense for muscle building. Every food you eat is composed of some combination of these macros, and manipulating your macro intake is the most practical way to control body composition changes.</p>
+
+        <h3>The Three Macros and Why Each Matters</h3>
+
+        <div class="macro-card protein">
+          <h3>Protein — The Building Block</h3>
+          <p>Protein is composed of amino acids, which are the building blocks of muscle tissue. When you resistance train, you create microscopic damage to muscle fibers. Amino acids from dietary protein are used to repair this damage, and the repair process results in a net gain of muscle protein — if sufficient amino acids are available.</p>
+          <p>The <strong>optimal intake for muscle growth is 1.6–2.2g per kg of bodyweight per day</strong>. This is the range supported by meta-analyses where additional protein beyond this range showed no further muscle gain. For a 75kg (165lb) person, that is 120–165g of protein daily. Consume protein across 3–5 meals, with 20–40g per meal to maximize muscle protein synthesis throughout the day.</p>
+          <p><strong>Best protein sources:</strong> Eggs, chicken breast, Greek yogurt, fish (salmon, cod, tuna), lean beef, cottage cheese, tofu, tempeh, whey protein. Prioritize whole food sources first; use protein powder as a supplement to fill gaps, not as a replacement for real food.</p>
+        </div>
+
+        <div class="macro-card carbs">
+          <h3>Carbohydrates — The Fuel</h3>
+          <p>Carbohydrates are stored as glycogen in your muscles and liver, and glycogen is the primary fuel source for high-intensity resistance training. Each gram of glycogen is stored with approximately 3–4 grams of water. When glycogen stores are low, you fatigue faster, lift lighter weights, and compromise training quality — the single most important variable for long-term muscle growth.</p>
+          <p>Consume <strong>4–6g of carbohydrates per kg of bodyweight daily</strong> when training hard. If you are training 4+ days per week with significant volume, lean toward 5–6g/kg. If you are training 2–3 days per week or have a sedentary job, 4g/kg is sufficient.</p>
+          <p><strong>Best carbohydrate sources:</strong> Rice (white and brown), potatoes (all varieties), oats, sweet potatoes, bread (whole grain), pasta, fruit, and legumes. Time the majority of your carbohydrate intake around your training session — pre-workout for energy and post-workout to replenish glycogen.</p>
+        </div>
+
+        <div class="macro-card fats">
+          <h3>Dietary Fat — The Hormone Regulator</h3>
+          <p>Dietary fat is not the enemy of muscle gain. Fat is essential for the synthesis of testosterone and growth hormone — the two primary anabolic hormones that drive muscle protein synthesis. Severely restricting dietary fat (below 15% of total calories) reliably reduces serum testosterone levels in men, impairing the hormonal environment needed for muscle growth.</p>
+          <p>Consume <strong>0.5–1g of fat per kg of bodyweight daily</strong> as a minimum. For most people, this works out to 20–30% of total daily calories. Prioritize unsaturated fats from fish, olive oil, nuts, seeds, and avocados. Do not fear saturated fat in moderation — it is not the villain it was once made out to be, but polyunsaturated fats (EPA/DHA from fish) and monounsaturated fats (olive oil, avocados) are superior for overall health markers.</p>
+        </div>
+
+        <h3>Step-by-Step Macro Calculator</h3>
+        <div class="calculator-box">
+          <h3>How to Calculate Your Muscle Gain Macros</h3>
+
+          <div class="calc-step">
+            <div class="calc-step-num">1</div>
+            <div class="calc-step-content"><strong>Find your maintenance calories:</strong> Multiply your bodyweight in kg by 33–35 kcal if you are moderately active (training 3–4x/week with a sedentary job). A 75kg moderately active male: 75 × 34 = ~2,550 kcal/day maintenance.</div>
+          </div>
+
+          <div class="calc-step">
+            <div class="calc-step-num">2</div>
+            <div class="calc-step-content"><strong>Add a surplus:</strong> Add 250–350 kcal to your maintenance to create a modest muscle gain surplus. Total: ~2,800–2,900 kcal/day.</div>
+          </div>
+
+          <div class="calc-step">
+            <div class="calc-step-num">3</div>
+            <div class="calc-step-content"><strong>Set your protein:</strong> 2.0g per kg bodyweight. For 75kg: 75 × 2.0 = <strong>150g protein</strong>. (4 kcal/g = 600 kcal from protein.)</div>
+          </div>
+
+          <div class="calc-step">
+            <div class="calc-step-num">4</div>
+            <div class="calc-step-content"><strong>Set your fat:</strong> 0.8g per kg bodyweight. For 75kg: 75 × 0.8 = <strong>60g fat</strong>. (9 kcal/g = 540 kcal from fat.)</div>
+          </div>
+
+          <div class="calc-step">
+            <div class="calc-step-num">5</div>
+            <div class="calc-step-content"><strong>Fill the rest with carbs:</strong> Remaining calories: 2,850 − 600 (protein) − 540 (fat) = 1,710 kcal. Divide by 4 (kcal/g of carbs): <strong>~428g carbs</strong>.</div>
+          </div>
+
+          <div class="calc-step">
+            <div class="calc-step-num">6</div>
+            <div class="calc-step-content"><strong>Adjust based on results:</strong> If you are gaining too much fat (more than 0.5kg/week), reduce carbs by 20–30%. If you are losing weight or not gaining, add 200 kcal, primarily from carbs.</div>
+          </div>
+        </div>
+
+        <h3>Meal Timing — Does It Matter?</h3>
+        <p>Meal timing — specifically pre- and post-workout nutrition — has a small but real effect on training performance and recovery. The practical recommendations:</p>
+        <ul>
+          <li><strong>Pre-workout (1–2 hours before):</strong> 0.5g/kg of carbs (e.g., 40g carbs from a banana and oatmeal) and 20g of protein. Do not train fasted if your goal is muscle gain — you will compromise performance and recovery.</li>
+          <li><strong>Post-workout (within 2 hours):</strong> 20–40g of protein and 40–60g of carbs to replenish glycogen and trigger muscle protein synthesis. Whole food is fine; the "anabolic window" is wider than the supplement industry claims — you have 4–6 hours, not 30 minutes.</li>
+          <li><strong>Before bed:</strong> Casein protein (slow-digesting) or Greek yogurt with nuts before sleep has been shown to support overnight muscle protein synthesis. This is optional but beneficial, especially for older lifters.</li>
+        </ul>
+
+        <h3>The Bottom Line on Bulking</h3>
+        <p>The leaner you start a bulk, the less fat you gain. Aim to start a muscle gain phase when you are below 15% body fat (men) or 22–24% body fat (women). Bulk at a 250–350 kcal surplus — a "clean bulk" is a myth; all bulks add some fat, and the leaner you start, the less fat you accumulate. A 500 kcal surplus adds approximately 0.5kg per week of total weight gain. Target 0.3–0.5kg per week of weight gain to minimize fat accumulation while maximizing muscle gain.</p>
+
+        <!-- Common Mistakes -->
+        <h2>Common Mistakes</h2>
+        <ul class="mistakes-list">
+          <li>
+            <span class="mistake-icon">✕</span>
+            <span><strong>Prioritizing calories over protein.</strong> Many lifters track total calories obsessively while eating insufficient protein. Protein is the non-negotiable macro. If you are only going to track one number, track protein.</span>
+          </li>
+          <li>
+            <span class="mistake-icon">✕</span>
+            <span><strong>Eating too much protein and too few carbs.</strong> Some lifters go extremely high protein (3–4g/kg) in an attempt to minimize fat gain during a bulk. This leaves insufficient room for carbs, and training performance suffers. Cap protein at 2.2g/kg; use the remaining calories for carbs.</span>
+          </li>
+          <li>
+            <span class="mistake-icon">✕</span>
+            <span><strong>Fear of dietary fat.</strong> Dietary fat does not make you fat in isolation — a calorie surplus does. Severely restricting fat impairs hormone production and can lower testosterone, directly undermining your muscle-building goals.</span>
+          </li>
+          <li>
+            <span class="mistake-icon">✕</span>
+            <span><strong>Starting a bulk too fat.</strong> The higher your body fat percentage when you start a bulk, the more of your calorie surplus goes to fat storage rather than muscle. Start a bulk lean (under 15% BF for men). This makes a far larger difference than any supplement or training variation.</span>
+          </li>
+          <li>
+            <span class="mistake-icon">✕</span>
+            <span><strong>Not adjusting as weight changes.</strong> Your macros should change as your bodyweight changes. If you gain 5kg over a bulk, recalculate your macros based on your new bodyweight. If you do not, your surplus grows and you accumulate increasing amounts of fat.</span>
+          </li>
+        </ul>
+
+        <!-- FAQ -->
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-section">
+          <div class="faq-item">
+            <div class="faq-q">How much protein do I need to build muscle?</div>
+            <div class="faq-a">You need 1.6–2.2 grams of protein per kilogram of bodyweight per day to maximize muscle growth. For a 75kg lifter, that is 120–165g of protein daily. The evidence for muscle growth plateaus at approximately 2.2g/kg; consuming more than this does not produce additional muscle and may displace carbs and fats needed for training performance.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-q">Are carbs necessary for building muscle?</div>
+            <div class="faq-a">Yes. Carbohydrates are the primary fuel source for high-intensity resistance training. Training with inadequate glycogen (stored carbohydrate) forces your body to use protein for energy — protein that should be going to muscle repair. Consume 4–6g of carbs per kilogram of bodyweight daily when training hard. Prioritize carbs around your training window and fill the rest of your daily carb intake around your other meals.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-q">How much fat should I eat when building muscle?</div>
+            <div class="faq-a">Consume a minimum of 0.5–1g of fat per kilogram of bodyweight daily to support hormone production — testosterone and growth hormone both require dietary fat to be synthesized. For most lifters, 20–30% of total daily calories from fat is optimal. Going below 15% of calories from fat risks lowering testosterone and impairing recovery.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-q">Should I count calories or macros first?</div>
+            <div class="faq-a">For muscle gain, prioritize protein first, then fill the remaining calories with carbs and fats in whatever ratio you prefer and tolerate best. Calories matter for body composition, but protein is the non-negotiable foundation. If you must choose between hitting your protein target and hitting your calorie target, hit the protein. Use a calorie target as a guide, not a strict law — a 5–10% variance in either direction will not meaningfully affect your results.</div>
+          </div>
+        </div>
+
+        <!-- Sources -->
+        <div class="sources">
+          <strong>Sources:</strong> This guide draws on position stands from the International Society of Sports Nutrition (ISSN), meta-analyses on protein requirements for muscle growth published in the British Journal of Sports Medicine and Journal of the International Society of Sports Nutrition, and energy metabolism research from the American College of Sports Medicine.
+        </div>
+
+        <!-- CTA -->
+        <div class="cta-banner">
+          <h3>Let Qubis Handle Your Nutrition Planning</h3>
+          <p>Qubis calculates your macros based on your bodyweight, training volume, and goals — and adjusts them automatically as you progress. Available on the App Store.</p>
+          <a href="https://qubis.app" class="cta-btn">Get Qubis on the App Store →</a>
+        </div>
+
+        <!-- Share bar bottom -->
+        <div class="share-bar-bottom">
+          <span class="share-label">Share this guide:</span>
+          <a class="share-btn" href="https://twitter.com/intent/tweet?text=Beginner's%20Guide%20to%20Macros%20for%20Muscle%20Gain&url=https://qubis.app/blog/9-beginners-guide-to-macros-for-muscle-gain.html" target="_blank" rel="noopener">𝕏</a>
+          <a class="share-btn" href="https://www.linkedin.com/sharing/share-offsite/?url=https://qubis.app/blog/9-beginners-guide-to-macros-for-muscle-gain.html" target="_blank" rel="noopener">in</a>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <p>← <a href="https://qubis.app/blog/">Back to all guides</a> · © 2026 <a href="https://qubis.app">Qubis</a></p>
+    </div>
+  </footer>
+
+</body>
+</html>

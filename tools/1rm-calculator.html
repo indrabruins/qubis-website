@@ -559,7 +559,7 @@
       <div class="lift-field" style="max-width: 200px;">
         <label for="rep-count">Reps Performed</label>
         <div class="input-row">
-          <input type="number" id="rep-count" inputmode="numeric" placeholder="5" min="1" max="10" value="5" style="max-width: 100px;" />
+          <input type="number" id="rep-count" inputmode="numeric" placeholder="5" min="1" max="10" value="5" step="1" style="max-width: 100px;" />
           <span class="unit-tag" style="font-size:12px;color:var(--text-muted);">reps (1–10)</span>
         </div>
       </div>
@@ -692,9 +692,9 @@
 
     /* Average 3 formulas, round sensibly */
     function calc1RM(w, r) {
-      if (!w || w <= 0 || !r || r < 1) return null;
+      if (!w || w <= 0 || !r || r < 1 || isNaN(w) || isNaN(r)) return null;
       const avg = (epley(w, r) + brzycki(w, r) + lombardi(w, r)) / 3;
-      return avg;
+      return isNaN(avg) ? null : avg;
     }
 
     /* Estimate reps from % of 1RM (inverse of Epley) */
@@ -869,12 +869,24 @@
       if (el) {
         el.addEventListener('input', () => {
           const val = parseFloat(el.value);
-          if (val < 0) {
+          if (val < 0 || isNaN(val)) {
             el.value = '';
           }
         });
       }
     });
+
+    /* ── Validate rep-count input ──────────────────────────────── */
+    const repCountEl = document.getElementById('rep-count');
+    if (repCountEl) {
+      repCountEl.addEventListener('input', () => {
+        const val = parseFloat(repCountEl.value);
+        // Block negative, zero, decimal, or NaN
+        if (isNaN(val) || val < 1 || val !== Math.floor(val)) {
+          repCountEl.value = '';
+        }
+      });
+    }
   </script>
 </body>
 </html>
