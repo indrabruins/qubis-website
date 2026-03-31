@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Request Data Deletion — Qubis</title>
+  <meta name="description" content="Request deletion of your Qubis account data. We make it easy to remove your personal information from our systems.">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'qubis-blue': '#007AFF',
+            'qubis-blue-light': '#5AC8FA',
+            'qubis-blue-dark': '#0051D5',
+            'qubis-green': '#00E5A0',
+            'qubis-gray': { 50: '#F5F5F7', 100: '#E8E8ED', 200: '#C7C7CC', 400: '#86868B', 900: '#1D1D1F' },
+            'qubis-success': '#34C759',
+          },
+          fontFamily: { sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Inter', '-apple-system', 'BlinkMacSystemFont', sans-serif; -webkit-font-smoothing: antialiased; }
+    .fade-up { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+    .step-line { position: absolute; left: 23px; top: 48px; bottom: 0; width: 2px; background: linear-gradient(to bottom, #007AFF, #00E5A0); border-radius: 2px; }
+    .confetti-bg { background: radial-gradient(ellipse at 20% 50%, rgba(0,122,255,0.06) 0%, transparent 60%), radial-gradient(ellipse at 80% 20%, rgba(0,229,160,0.06) 0%, transparent 60%), #fff; }
+  </style>
+</head>
+<body class="bg-white text-qubis-gray-900 min-h-screen">
+
+  <!-- Nav -->
+  <nav class="fixed top-0 w-full z-50 bg-white/80 backdrop-blur-xl border-b border-qubis-gray-100">
+    <div class="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2">
+        <span class="text-2xl font-bold text-qubis-blue">Qubis</span>
+      </a>
+      <a href="index.html" class="text-qubis-gray-400 hover:text-qubis-blue transition-colors text-sm font-medium flex items-center gap-1.5">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        Back to home
+      </a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="confetti-bg pt-40 pb-20 px-6">
+    <div class="max-w-3xl mx-auto text-center">
+      <div class="inline-flex items-center gap-2 bg-qubis-blue/10 text-qubis-blue text-sm font-semibold px-4 py-1.5 rounded-full mb-8">
+        <i data-lucide="shield-check" class="w-4 h-4"></i>
+        Data Privacy
+      </div>
+      <h1 class="text-5xl md:text-6xl font-extrabold text-qubis-gray-900 leading-tight mb-6">
+        Request Data<br><span class="text-qubis-blue">Deletion</span>
+      </h1>
+      <p class="text-xl text-qubis-gray-400 leading-relaxed max-w-xl mx-auto">
+        We believe you should be in full control of your data. Request deletion of your Qubis account and all associated personal information — it's quick and straightforward.
+      </p>
+    </div>
+  </section>
+
+  <!-- What gets deleted -->
+  <section class="py-16 px-6 bg-qubis-gray-50">
+    <div class="max-w-3xl mx-auto">
+      <h2 class="text-2xl font-bold text-qubis-gray-900 mb-2">What happens when you request deletion?</h2>
+      <p class="text-qubis-gray-400 mb-8">We delete all personal data associated with your account from our active systems. Here's what that includes:</p>
+
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl p-5 border border-qubis-gray-100 shadow-sm">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-9 h-9 rounded-xl bg-qubis-blue/10 flex items-center justify-center">
+              <i data-lucide="user-x" class="w-5 h-5 text-qubis-blue"></i>
+            </div>
+            <span class="font-semibold text-qubis-gray-900">Account Data</span>
+          </div>
+          <p class="text-sm text-qubis-gray-400">Email address, display name, password, and profile information</p>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-qubis-gray-100 shadow-sm">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="flex items-center justify-center w-9 h-9 rounded-xl bg-qubis-green/10">
+              <i data-lucide="utensils" class="w-5 h-5 text-qubis-green"></i>
+            </div>
+            <span class="font-semibold text-qubis-gray-900">Nutrition Data</span>
+          </div>
+          <p class="text-sm text-qubis-gray-400">All logged meals, calories, macros, food entries, and meal history</p>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-qubis-gray-100 shadow-sm">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="flex items-center justify-center w-9 h-9 rounded-xl bg-qubis-blue/10">
+              <i data-lucide="activity" class="w-5 h-5 text-qubis-blue"></i>
+            </div>
+            <span class="font-semibold text-qubis-gray-900">Health Metrics</span>
+          </div>
+          <p class="text-sm text-qubis-gray-400">Body measurements, weight history, activity levels, and goals</p>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-qubis-gray-100 shadow-sm">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="flex items-center justify-center w-9 h-9 rounded-xl bg-qubis-green/10">
+              <i data-lucide="settings-2" class="w-5 h-5 text-qubis-green"></i>
+            </div>
+            <span class="font-semibold text-qubis-gray-900">App Preferences</span>
+          </div>
+          <p class="text-sm text-qubis-gray-400">Saved settings, custom foods, dietary preferences, and reminders</p>
+        </div>
+      </div>
+
+      <div class="mt-5 bg-blue-50 border border-qubis-blue/20 rounded-2xl p-5 flex gap-4">
+        <div class="flex-shrink-0 w-10 h-10 rounded-full bg-qubis-blue/10 flex items-center justify-center mt-0.5">
+          <i data-lucide="info" class="w-5 h-5 text-qubis-blue"></i>
+        </div>
+        <div>
+          <p class="font-semibold text-qubis-gray-900 mb-1">What we <strong>don't</strong> delete</p>
+          <p class="text-sm text-qubis-gray-400">Anonymous, aggregated app usage data used solely for product improvement is retained and is not personally identifiable. Payment records are retained for legal compliance per financial regulations (7 years). Apple App Store purchase records are managed by Apple directly.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Steps -->
+  <section class="py-20 px-6">
+    <div class="max-w-3xl mx-auto">
+      <h2 class="text-2xl font-bold text-qubis-gray-900 mb-8">How to request deletion</h2>
+
+      <div class="relative space-y-8">
+        <div class="step-line"></div>
+
+        <!-- Step 1 -->
+        <div class="fade-up relative pl-14">
+          <div class="absolute left-0 top-0 w-11 h-11 rounded-2xl bg-qubis-blue flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-qubis-blue/25">1</div>
+          <h3 class="font-bold text-qubis-gray-900 text-lg mb-1">Send us an email</h3>
+          <p class="text-qubis-gray-400 text-sm mb-3">Email us at <a href="mailto:privacy@qubis.app?subject=Data%20Deletion%20Request&body=Hello%20Qubis%20Team%2C%0A%0AI%20would%20like%20to%20request%20the%20deletion%20of%20all%20my%20personal%20data%20associated%20with%20my%20Qubis%20account.%0A%0AEmail%20address%20used%20for%20Qubis%3A%20%5ByOUR_EMAIL%5D%0A%0AThank%20you." class="text-qubis-blue font-medium hover:underline">privacy@qubis.app</a> with the subject line <strong>"Data Deletion Request."</strong></p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="fade-up relative pl-14" style="transition-delay: 100ms;">
+          <div class="absolute left-0 top-0 w-11 h-11 rounded-2xl bg-qubis-blue flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-qubis-blue/25">2</div>
+          <h3 class="font-bold text-qubis-gray-900 text-lg mb-1">Include your account email</h3>
+          <p class="text-qubis-gray-400 text-sm mb-3">In the email body, include the email address you used to sign up for Qubis. This helps us locate your account quickly.</p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="fade-up relative pl-14" style="transition-delay: 200ms;">
+          <div class="absolute left-0 top-0 w-11 h-11 rounded-2xl bg-qubis-blue flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-qubis-blue/25">3</div>
+          <h3 class="font-bold text-qubis-gray-900 text-lg mb-1">Receive confirmation</h3>
+          <p class="text-qubis-gray-400 text-sm mb-3">We'll send you a confirmation email within <strong>24 hours</strong> with a unique reference number and a link to track your request status.</p>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="fade-up relative pl-14" style="transition-delay: 300ms;">
+          <div class="absolute left-0 top-0 w-11 h-11 rounded-2xl bg-qubis-green flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-qubis-green/25">✓</div>
+          <h3 class="font-bold text-qubis-gray-900 text-lg mb-1">Data deleted within 14 days</h3>
+          <p class="text-qubis-gray-400 text-sm">We'll delete your data from all active systems within <strong>14 business days</strong> and send a final confirmation email once complete.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Form -->
+  <section class="py-20 px-6 bg-qubis-gray-50">
+    <div class="max-w-xl mx-auto">
+      <div class="bg-white rounded-3xl p-8 shadow-sm border border-qubis-gray-100">
+        <div class="text-center mb-8">
+          <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-qubis-blue/10 mb-4">
+            <i data-lucide="mail" class="w-7 h-7 text-qubis-blue"></i>
+          </div>
+          <h2 class="text-2xl font-bold text-qubis-gray-900 mb-2">Or use the form below</h2>
+          <p class="text-qubis-gray-400 text-sm">Fill this out and we'll process your request. You'll receive a confirmation within 24 hours.</p>
+        </div>
+
+        <form id="deletion-form" class="space-y-5">
+          <div>
+            <label for="email" class="block text-sm font-semibold text-qubis-gray-900 mb-1.5">Email address</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              required
+              placeholder="you@example.com"
+              class="w-full px-4 py-3 rounded-xl border border-qubis-gray-200 text-qubis-gray-900 placeholder-qubis-gray-400 focus:outline-none focus:ring-2 focus:ring-qubis-blue/30 focus:border-qubis-blue transition-all text-sm"
+            >
+          </div>
+
+          <div>
+            <label for="app-id" class="block text-sm font-semibold text-qubis-gray-900 mb-1.5">Qubis App User ID <span class="text-qubis-gray-400 font-normal">(optional — found in app Settings)</span></label>
+            <input
+              type="text"
+              id="app-id"
+              name="app_id"
+              placeholder="e.g. QB-20260315-XXXX"
+              class="w-full px-4 py-3 rounded-xl border border-qubis-gray-200 text-qubis-gray-900 placeholder-qubis-gray-400 focus:outline-none focus:ring-2 focus:ring-qubis-blue/30 focus:border-qubis-blue transition-all text-sm"
+            >
+          </div>
+
+          <div>
+            <label for="reason" class="block text-sm font-semibold text-qubis-gray-900 mb-1.5">Reason <span class="text-qubis-gray-400 font-normal">(optional — helps us improve)</span></label>
+            <select
+              id="reason"
+              name="reason"
+              class="w-full px-4 py-3 rounded-xl border border-qubis-gray-200 text-qubis-gray-900 focus:outline-none focus:ring-2 focus:ring-qubis-blue/30 focus:border-qubis-blue transition-all text-sm appearance-none bg-white"
+            >
+              <option value="">Prefer not to say</option>
+              <option value="no-longer-use">No longer using the app</option>
+              <option value="privacy-concerns">Privacy concerns</option>
+              <option value="found-alternative">Found a different app</option>
+              <option value="too-expensive">Switching to free version</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="additional" class="block text-sm font-semibold text-qubis-gray-900 mb-1.5">Additional notes <span class="text-qubis-gray-400 font-normal">(optional)</span></label>
+            <textarea
+              id="additional"
+              name="additional"
+              rows="3"
+              placeholder="Anything else you'd like us to know..."
+              class="w-full px-4 py-3 rounded-xl border border-qubis-gray-200 text-qubis-gray-900 placeholder-qubis-gray-400 focus:outline-none focus:ring-2 focus:ring-qubis-blue/30 focus:border-qubis-blue transition-all text-sm resize-none"
+            ></textarea>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full bg-qubis-blue hover:bg-qubis-blue-dark text-white font-semibold py-3.5 px-6 rounded-xl transition-all flex items-center justify-center gap-2 text-sm shadow-lg shadow-qubis-blue/20 hover:shadow-qubis-blue/30"
+          >
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            Submit Deletion Request
+          </button>
+
+          <p class="text-center text-qubis-gray-400 text-xs">
+            By submitting this form, you confirm this is your Qubis account and you want your data deleted.
+            We'll process your request within 14 business days.
+          </p>
+        </form>
+
+        <!-- Success state -->
+        <div id="success-state" class="hidden text-center py-4">
+          <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-qubis-success/10 mb-4">
+            <i data-lucide="check-circle" class="w-8 h-8 text-qubis-success"></i>
+          </div>
+          <h3 class="text-xl font-bold text-qubis-gray-900 mb-2">Request received!</h3>
+          <p class="text-qubis-gray-400 text-sm mb-4">We'll confirm your deletion within 24 hours and complete it within 14 business days.</p>
+          <div class="bg-qubis-gray-50 rounded-xl p-4 text-sm">
+            <p class="font-semibold text-qubis-gray-900 mb-1">Your reference number</p>
+            <p id="ref-code" class="font-mono text-qubis-blue text-lg font-bold">QB-DD-000000</p>
+          </div>
+          <p class="text-qubis-gray-400 text-xs mt-4">Save this reference number. You'll need it if you have any questions about your request.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Timeline -->
+  <section class="py-16 px-6">
+    <div class="max-w-3xl mx-auto">
+      <h2 class="text-2xl font-bold text-qubis-gray-900 mb-8">What to expect — our timeline</h2>
+      <div class="space-y-4">
+        <div class="flex items-start gap-4">
+          <div class="flex-shrink-0 w-8 h-8 rounded-full bg-qubis-blue flex items-center justify-center mt-0.5">
+            <span class="text-white text-xs font-bold">1</span>
+          </div>
+          <div>
+            <p class="font-semibold text-qubis-gray-900">Within 24 hours</p>
+            <p class="text-sm text-qubis-gray-400">You'll receive a confirmation email with your unique reference number.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-4">
+          <div class="flex-shrink-0 w-8 h-8 rounded-full bg-qubis-blue-light flex items-center justify-center mt-0.5">
+            <span class="text-white text-xs font-bold">2</span>
+          </div>
+          <div>
+            <p class="font-semibold text-qubis-gray-900">Within 7 days</p>
+            <p class="text-sm text-qubis-gray-400">Your data is flagged for deletion and removed from our primary systems.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-4">
+          <div class="flex-shrink-0 w-8 h-8 rounded-full bg-qubis-green flex items-center justify-center mt-0.5">
+            <i data-lucide="check" class="w-4 h-4 text-white"></i>
+          </div>
+          <div>
+            <p class="font-semibold text-qubis-gray-900">Within 14 days</p>
+            <p class="text-sm text-qubis-gray-400">Final deletion from all active databases and backup systems. Final confirmation email sent.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="py-20 px-6 bg-qubis-gray-50">
+    <div class="max-w-3xl mx-auto">
+      <h2 class="text-2xl font-bold text-qubis-gray-900 mb-8">Frequently asked questions</h2>
+      <div class="space-y-3" id="faq-list">
+        <details class="bg-white rounded-2xl border border-qubis-gray-100 group">
+          <summary class="flex items-center justify-between p-5 cursor-pointer list-none font-semibold text-qubis-gray-900">
+            What if I logged data with Apple Watch or iPhone health apps?
+            <i data-lucide="chevron-down" class="w-5 h-5 text-qubis-gray-400 group-open:rotate-180 transition-transform flex-shrink-0"></i>
+          </summary>
+          <div class="px-5 pb-5 text-sm text-qubis-gray-400 border-t border-qubis-gray-100 pt-4">
+            Qubis reads data from Apple Health ( Calories, Nutrition, Weight) but does not store this data independently — it remains in Apple Health, which you can manage separately in your iPhone's Health app settings.
+          </div>
+        </details>
+        <details class="bg-white rounded-2xl border border-qubis-gray-100 group">
+          <summary class="flex items-center justify-between p-5 cursor-pointer list-none font-semibold text-qubis-gray-900">
+            Can I undo my deletion request?
+            <i data-lucide="chevron-down" class="w-5 h-5 text-qubis-gray-400 group-open:rotate-180 transition-transform flex-shrink-0"></i>
+          </summary>
+          <div class="px-5 pb-5 text-sm text-qubis-gray-400 border-t border-qubis-gray-100 pt-4">
+            Yes — as long as your data hasn't been fully deleted yet. Contact us at <a href="mailto:privacy@qubis.app" class="text-qubis-blue">privacy@qubis.app</a> with your reference number before the 14-day window closes and we can restore your account.
+          </div>
+        </details>
+        <details class="bg-white rounded-2xl border border-qubis-gray-100 group">
+          <summary class="flex items-center justify-between p-5 cursor-pointer list-none font-semibold text-qubis-gray-900">
+            What about my premium subscription?
+            <i data-lucide="chevron-down" class="w-5 h-5 text-qubis-gray-400 group-open:rotate-180 transition-transform flex-shrink-0"></i>
+          </summary>
+          <div class="px-5 pb-5 text-sm text-qubis-gray-400 border-t border-qubis-gray-100 pt-4">
+            Cancelling your subscription and deleting your account are separate actions. To cancel your subscription, open the Qubis app → Settings → Subscription → Cancel. Deleting your account does not automatically cancel your subscription.
+          </div>
+        </details>
+        <details class="bg-white rounded-2xl border border-qubis-gray-100 group">
+          <summary class="flex items-center justify-between p-5 cursor-pointer list-none font-semibold text-qubis-gray-900">
+            Will my data be shared with third parties?
+            <i data-lucide="chevron-down" class="w-5 h-5 text-qubis-gray-400 group-open:rotate-180 transition-transform flex-shrink-0"></i>
+          </summary>
+          <div class="px-5 pb-5 text-sm text-qubis-gray-400 border-t border-qubis-gray-100 pt-4">
+            We do not sell your data. We share it only with service providers who help us deliver Qubis (e.g., email delivery, crash reporting), and only as needed to provide the service. Upon deletion, data sharing with third parties ceases immediately.
+          </div>
+        </details>
+        <details class="bg-white rounded-2xl border border-qubis-gray-100 group">
+          <summary class="flex items-center justify-between p-5 cursor-pointer list-none font-semibold text-qubis-gray-900">
+            How do I contact you if I have more questions?
+            <i data-lucide="chevron-down" class="w-5 h-5 text-qubis-gray-400 group-open:rotate-180 transition-transform flex-shrink-0"></i>
+          </summary>
+          <div class="px-5 pb-5 text-sm text-qubis-gray-400 border-t border-qubis-gray-100 pt-4">
+            Email us anytime at <a href="mailto:privacy@qubis.app" class="text-qubis-blue">privacy@qubis.app</a>. We aim to respond within 24–48 hours on business days.
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="py-12 px-6 border-t border-qubis-gray-100">
+    <div class="max-w-3xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <span class="text-xl font-bold text-qubis-blue">Qubis</span>
+        <span class="text-qubis-gray-400 text-sm">© 2026 Qubis. All rights reserved.</span>
+      </div>
+      <div class="flex items-center gap-6">
+        <a href="index.html" class="text-qubis-gray-400 hover:text-qubis-blue text-sm transition-colors">Home</a>
+        <a href="privacy-policy.html" class="text-qubis-gray-400 hover:text-qubis-blue text-sm transition-colors">Privacy Policy</a>
+        <a href="mailto:privacy@qubis.app" class="text-qubis-gray-400 hover:text-qubis-blue text-sm transition-colors">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Init icons
+    lucide.createIcons();
+
+    // Scroll reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+    // Form submission
+    document.getElementById('deletion-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const email = document.getElementById('email').value;
+      const refCode = 'QB-DD-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+
+      // Show success state
+      document.getElementById('deletion-form').classList.add('hidden');
+      document.getElementById('success-state').classList.remove('hidden');
+      document.getElementById('ref-code').textContent = refCode;
+
+      // Open email client with details (fallback confirmation)
+      const subject = encodeURIComponent('Data Deletion Request — ' + refCode);
+      const body = encodeURIComponent(
+        'Hello Qubis Team,\n\n' +
+        'I would like to request the deletion of all my personal data associated with my Qubis account.\n\n' +
+        'Email address: ' + email + '\n' +
+        'Reference code: ' + refCode + '\n\n' +
+        'Thank you.'
+      );
+      window.location.href = 'mailto:privacy@qubis.app?subject=' + subject + '&body=' + body;
+    });
+  </script>
+</body>
+</html>
