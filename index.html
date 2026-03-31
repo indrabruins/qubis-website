@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Qubis — Track Calories From Your Wrist</title>
+  <meta name="description" content="The calorie tracker built exclusively for Apple Watch. Log meals before you've sat down. Native watchOS app, Health sync, iOS widgets.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --qubis-blue: #007AFF; --qubis-green: #00E5A0;
+      --gray-50: #FAFAFA; --gray-100: #F5F5F7; --gray-200: #E8E8ED; --gray-300: #C7C7CC;
+      --gray-400: #8E8E93; --gray-500: #636366; --gray-600: #48484A; --gray-700: #2C2C2E; --gray-800: #1C1C1E; --gray-900: #0A0A0F;
+      --text-hero: clamp(2.5rem, 6vw + 1rem, 6rem); --text-display: clamp(2rem, 4vw + 1rem, 4.5rem);
+      --text-heading: clamp(1.5rem, 2vw + 0.75rem, 2.5rem); --text-subhead: clamp(1rem, 1vw + 0.5rem, 1.5rem);
+      --text-body: clamp(0.9375rem, 0.5vw + 0.875rem, 1.25rem); --text-small: clamp(0.8125rem, 0.3vw + 0.75rem, 1rem);
+      --text-caption: clamp(0.6875rem, 0.2vw + 0.65rem, 0.875rem);
+      --space-lg: clamp(2.5rem, 5vw, 5rem); --space-section: clamp(4rem, 8vw, 10rem);
+      --max-width: min(1400px, 92vw); --max-width-text: min(720px, 85vw); --gutter: clamp(1.25rem, 4vw, 4rem);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; color: var(--gray-800); background: white; overflow-x: hidden; }
+    .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.7s var(--ease-out-expo), transform 0.7s var(--ease-out-expo); transition-delay: calc(var(--i, 0) * 80ms); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    @keyframes pulse-glow { 0%, 100% { box-shadow: 0 0 30px rgba(0,229,160,0.4); } 50% { box-shadow: 0 0 80px rgba(0,229,160,0.7); } }
+    .glow-pulse { animation: pulse-glow 2s ease-in-out infinite; }
+    @keyframes watch-float { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-25px) rotate(2deg); } }
+    .watch-float { animation: watch-float 7s ease-in-out infinite; }
+    @keyframes widget-float { 0%, 100% { transform: translateY(0) rotate(1deg); } 50% { transform: translateY(-18px) rotate(-1deg); } }
+    .widget-float-1 { animation: widget-float 6s ease-in-out infinite; }
+    .widget-float-2 { animation: widget-float 7s ease-in-out infinite 0.5s; }
+    .widget-float-3 { animation: widget-float 8s ease-in-out infinite 1s; }
+    .nav-glass { background: rgba(255,255,255,0); backdrop-filter: blur(0px); -webkit-backdrop-filter: blur(0px); border-bottom: 1px solid transparent; transition: background 0.3s ease, backdrop-filter 0.3s ease, border-color 0.3s ease; }
+    .nav-glass.scrolled { background: rgba(255,255,255,0.88); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.12); }
+    .card-spring { transition: transform 0.4s var(--ease-spring), box-shadow 0.4s ease; }
+    .card-spring:hover { transform: translateY(-8px) scale(1.02); box-shadow: 0 24px 48px rgba(0,0,0,0.12); }
+    .phone-frame { background: #1C1C1E; border-radius: clamp(28px, 4vw, 54px); padding: clamp(8px, 1.5vw, 16px); box-shadow: 0 48px 96px rgba(0,0,0,0.4), inset 0 0 0 2px #48484A; position: relative; }
+    .phone-frame::before { content: ''; position: absolute; top: clamp(6px, 1vw, 12px); left: 50%; transform: translateX(-50%); width: clamp(60px, 10vw, 120px); height: clamp(18px, 3vw, 36px); background: #1C1C1E; border-radius: 20px; z-index: 10; }
+    .phone-frame img { border-radius: clamp(20px, 3vw, 40px); display: block; width: 100%; height: auto; }
+    .gradient-text { background: linear-gradient(135deg, var(--qubis-blue) 0%, var(--qubis-green) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .bento-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: var(--gutter); }
+    .bento-card { background: white; border-radius: clamp(16px, 2vw, 28px); padding: clamp(1.5rem, 3vw, 3rem); box-shadow: 0 4px 24px rgba(0,0,0,0.06); border: 1px solid rgba(0,0,0,0.04); overflow: hidden; position: relative; }
+    .bento-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--qubis-blue), var(--qubis-green)); opacity: 0; transition: opacity 0.3s ease; }
+    .bento-card:hover::before { opacity: 1; }
+    .gallery-scroll { display: flex; gap: clamp(1rem, 2vw, 2rem); overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; padding: clamp(1rem, 2vw, 2rem) 0; cursor: grab; }
+    .gallery-scroll:active { cursor: grabbing; }
+    .gallery-scroll::-webkit-scrollbar { height: 6px; }
+    .gallery-scroll::-webkit-scrollbar-track { background: rgba(0,0,0,0.05); border-radius: 3px; }
+    .gallery-scroll::-webkit-scrollbar-thumb { background: var(--gray-300); border-radius: 3px; }
+    .gallery-item { flex: 0 0 auto; scroll-snap-align: center; width: clamp(200px, 30vw, 320px); }
+    .faq-item { border-bottom: 1px solid var(--gray-200); }
+    .faq-question { padding: clamp(1rem, 2vw, 1.5rem) 0; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+    .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.5s var(--ease-spring); }
+    .faq-item.open .faq-answer { max-height: 500px; }
+    .faq-icon { transition: transform 0.4s var(--ease-spring); flex-shrink: 0; }
+    .faq-item.open .faq-icon { transform: rotate(45deg); }
+    .toggle-track { width: clamp(44px, 6vw, 60px); height: clamp(24px, 3.5vw, 32px); background: var(--gray-200); border-radius: 999px; position: relative; cursor: pointer; transition: background 0.3s ease; }
+    .toggle-track.active { background: var(--qubis-green); }
+    .toggle-thumb { position: absolute; top: 3px; left: 3px; width: clamp(18px, 2.5vw, 26px); height: clamp(18px, 2.5vw, 26px); background: white; border-radius: 50%; transition: transform 0.3s var(--ease-spring); box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+    .toggle-track.active .toggle-thumb { transform: translateX(clamp(20px, 3.5vw, 28px)); }
+    .mobile-menu { position: fixed; inset: 0; background: rgba(0,0,0,0.5); opacity: 0; pointer-events: none; transition: opacity 0.3s ease; z-index: 100; }
+    .mobile-menu.open { opacity: 1; pointer-events: all; }
+    .mobile-drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(320px, 85vw); background: white; transform: translateX(100%); transition: transform 0.4s var(--ease-spring); z-index: 101; padding: clamp(1.5rem, 4vw, 3rem); }
+    .mobile-menu.open .mobile-drawer { transform: translateX(0); }
+    .hero-blob { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.5; pointer-events: none; }
+    .section-dark { background: linear-gradient(180deg, var(--gray-900) 0%, #1A1A2E 50%, var(--gray-900) 100%); color: white; }
+    .pricing-card { background: white; border-radius: clamp(20px, 3vw, 36px); padding: clamp(2rem, 4vw, 4rem); box-shadow: 0 8px 48px rgba(0,0,0,0.1); border: 1px solid rgba(0,0,0,0.06); position: relative; overflow: hidden; }
+    .pricing-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--qubis-blue), var(--qubis-green)); }
+    .counter { font-variant-numeric: tabular-nums; }
+    .testimonial-card { background: white; border-radius: clamp(16px, 2vw, 24px); padding: clamp(1.5rem, 3vw, 2.5rem); box-shadow: 0 4px 24px rgba(0,0,0,0.06); border: 1px solid rgba(0,0,0,0.04); transition: transform 0.4s var(--ease-spring); }
+    .testimonial-card:hover { transform: translateY(-4px) rotate(0.5deg); }
+    .section-dark-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: clamp(16px, 2vw, 28px); padding: clamp(1.5rem, 3vw, 3rem); }
+    .waitlist-input { width: 100%; max-width: 420px; padding: clamp(0.875rem, 2vw, 1.125rem) clamp(1.25rem, 2.5vw, 1.5rem); border-radius: 999px; border: 1.5px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.1); color: white; font-size: var(--text-body); outline: none; transition: border-color 0.3s ease, background 0.3s ease; }
+    .waitlist-input::placeholder { color: rgba(255,255,255,0.4); }
+    .waitlist-input:focus { border-color: var(--qubis-green); background: rgba(255,255,255,0.15); }
+    .waitlist-btn { padding: clamp(0.875rem, 2vw, 1.125rem) clamp(1.5rem, 3vw, 2.5rem); border-radius: 999px; background: var(--qubis-green); color: var(--gray-900); font-weight: 700; font-size: var(--text-body); border: none; cursor: pointer; white-space: nowrap; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .waitlist-btn:hover { transform: scale(1.05); box-shadow: 0 8px 32px rgba(0,229,160,0.4); }
+    @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .spin-slow { animation: spin-slow 20s linear infinite; }
+  </style>
+</head>
+<body>
+  <!-- NAV -->
+  <nav class="nav-glass fixed top-0 left-0 right-0 z-50">
+    <div class="flex items-center justify-between" style="padding-left: var(--gutter); padding-right: var(--gutter); max-width: var(--max-width); margin: 0 auto; height: clamp(56px, 8vw, 80px);">
+      <a href="#" class="flex-shrink-0">
+        <img src="assets/logo.jpg" alt="Qubis" style="height: clamp(28px, 4vw, 40px); width: auto; border-radius: 8px;">
+      </a>
+      <div class="hidden md:flex items-center gap-8" style="font-size: var(--text-small);">
+        <a href="#features" class="text-gray-600 hover:text-gray-900 transition-colors font-medium">Features</a>
+        <a href="#how-it-works" class="text-gray-600 hover:text-gray-900 transition-colors font-medium">How It Works</a>
+        <a href="#pricing" class="text-gray-600 hover:text-gray-900 transition-colors font-medium">Pricing</a>
+      </div>
+      <a href="#pricing" class="hidden md:inline-flex items-center justify-center rounded-full text-white font-semibold transition-all" style="font-size: var(--text-small); padding: clamp(0.5rem, 1.5vw, 0.75rem) clamp(1.25rem, 2.5vw, 2rem); background: linear-gradient(135deg, var(--qubis-blue), var(--qubis-green));">
+        Start Free Trial
+      </a>
+      <button id="menu-toggle" class="md:hidden p-2" aria-label="Menu"><i data-lucide="menu" style="width: 24px; height: 24px;"></i></button>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div id="mobile-menu" class="mobile-menu">
+    <div class="mobile-drawer">
+      <div class="flex justify-end mb-8"><button id="menu-close" class="p-2"><i data-lucide="x" style="width: 24px; height: 24px;"></i></button></div>
+      <div class="flex flex-col gap-6" style="font-size: var(--text-body);">
+        <a href="#features" class="font-medium text-gray-800">Features</a>
+        <a href="#how-it-works" class="font-medium text-gray-800">How It Works</a>
+        <a href="#pricing" class="font-medium text-gray-800">Pricing</a>
+        <a href="#pricing" class="inline-flex items-center justify-center rounded-full text-white font-semibold mt-4" style="padding: clamp(0.75rem, 2vw, 1rem) clamp(1.5rem, 3vw, 2rem); background: linear-gradient(135deg, var(--qubis-blue), var(--qubis-green)); font-size: var(--text-body);">Start Free Trial</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <section class="relative min-h-screen flex items-center overflow-hidden" style="padding-top: clamp(80px, 12vw, 120px); padding-bottom: clamp(4rem, 8vw, 8rem); background: linear-gradient(180deg, var(--gray-900) 0%, #12122A 50%, var(--gray-900) 100%);">
+    <div class="hero-blob" style="width: clamp(300px, 40vw, 800px); height: clamp(300px, 40vw, 800px); background: var(--qubis-blue); top: -10%; left: -10%; opacity: 0.25;"></div>
+    <div class="hero-blob" style="width: clamp(250px, 35vw, 700px); height: clamp(250px, 35vw, 700px); background: var(--qubis-green); bottom: -5%; right: -5%; opacity: 0.2;"></div>
+    <div class="hero-blob" style="width: clamp(200px, 30vw, 600px); height: clamp(200px, 30vw, 600px); background: #5AC8FA; top: 40%; left: 30%; opacity: 0.15;"></div>
+    <div class="relative z-10 w-full" style="padding-left: var(--gutter); padding-right: var(--gutter); max-width: var(--max-width); margin: 0 auto;">
+      <div class="grid lg:grid-cols-11 items-center" style="gap: var(--gutter);">
+        <div class="lg:col-span-6" style="padding-right: clamp(1rem, 4vw, 4rem);">
+          <div class="reveal" style="--i: 0;">
+            <span style="display: inline-flex; align-items: center; gap: clamp(0.375rem, 1vw, 0.75rem); border-radius: 999px; font-weight: 500; padding: clamp(0.375rem, 1vw, 0.625rem) clamp(0.875rem, 2vw, 1.25rem); font-size: var(--text-caption); background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15); color: white;">
+              <i data-lucide="watch" style="width: clamp(12px, 2vw, 16px); height: clamp(12px, 2vw, 16px);"></i>
+              Built exclusively for Apple Watch
+            </span>
+          </div>
+          <h1 class="reveal font-extrabold leading-none mt-6" style="--i: 1; font-size: var(--text-hero); letter-spacing: -0.03em;">
+            Track calories.<br><span class="gradient-text">From your wrist.</span>
+          </h1>
+          <p class="reveal mt-6 leading-relaxed" style="--i: 2; font-size: var(--text-subhead); color: rgba(255,255,255,0.7); max-width: 540px;">
+            The calorie tracker built exclusively for Apple Watch. Log your meal before you've even sat down.
+          </p>
+          <div class="reveal flex flex-wrap gap-4 mt-10" style="--i: 3;">
+            <a href="#pricing" class="glow-pulse inline-flex items-center justify-center rounded-full font-semibold text-gray-900" style="font-size: var(--text-body); padding: clamp(0.875rem, 2vw, 1.125rem) clamp(1.75rem, 3.5vw, 2.5rem); background: var(--qubis-green);">
+              Start Free Trial
+              <i data-lucide="arrow-right" class="ml-2" style="width: clamp(14px, 2vw, 18px); height: clamp(14px, 2vw, 18px);"></i>
+            </a>
+            <a href="#how-it-works" class="inline-flex items-center justify-center rounded-full font-semibold border border-white/30 text-white" style="font-size: var(--text-body); padding: clamp(0.875rem, 2vw, 1.125rem) clamp(1.75rem, 3.5vw, 2.5rem);">
+              See How It Works
+            </a>
+          </div>
+          <div class="reveal grid grid-cols-3 gap-6 mt-12 pt-12" style="--i: 4; border-top: 1px solid rgba(255,255,255,0.1);">
+            <div>
+              <div class="font-extrabold counter" style="font-size: var(--text-heading); color: white;" data-target="50000" data-suffix="+">0</div>
+              <div class="mt-1" style="font-size: var(--text-caption); color: rgba(255,255,255,0.5);">Apple users</div>
+            </div>
+            <div>
+              <div class="font-extrabold" style="font-size: var(--text-heading); color: white;">4.9<span style="color: #FFB800;">&#9733;</span></div>
+              <div class="mt-1" style="font-size: var(--text-caption); color: rgba(255,255,255,0.5);">App Store</div>
+            </div>
+            <div>
+              <div class="font-extrabold" style="font-size: var(--text-heading); color: white;">iOS 17+</div>
+              <div class="mt-1" style="font-size: var(--text-caption); color: rgba(255,255,255,0.5);">Compatibility</div>
+            </div>
+          </div>
+        </div>
+        <div class="lg:col-span-5 hero-device reveal" style="--i: 2;">
+          <div class="phone-frame watch-float" style="max-width: clamp(280px, 35vw, 420px); margin: 0 auto;">
+            <img src="assets/IMG_8542.jpeg" alt="Qubis App" loading="eager">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOCIAL PROOF BAR -->
+  <section style="padding-top: var(--space-section); padding-bottom: var(--space-section); background: var(--gray-50);">
+    <div style="padding-left: var(--gutter); padding-right: var(--gutter); max-width: var(--max-width); margin: 0 auto;">
+      <div class="reveal grid grid-cols-1 sm:grid-cols-3 gap-8 text-center">
+        <div>
+          <div class="font-bold" style="font-size: var(--text-display); color: var(--gray-900);"><span class="counter" data-target="50000" data-suffix="+">0</span></div>
+          <p class="mt-2" style="font-size: var(--text-small); color: var(--gray-500);">Trusted Apple users worldwide</p>
+        </div>
+        <div>
+          <div class="font-bold" style="font-size: var(--text-display); color: var(--gray-900);">4.9&#9733;</div>
+          <p class="mt-2" style="font-size: var(--text-small); color: var(--gray-500);">Average App Store rating</p>
+        </div>
+        <div>
+          <div class="font-bold" style="font-size: var(--text-display); color: var(--gray-900);">iOS 17+</div>
+          <p class="mt-2" style="font-size: var(--text-small); color: var(--gray-500);">Built for latest Apple devices</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES BENTO GRID -->
+  <section id="features" style="padding-top: var(--space-section); padding-bottom: var(--space-section);">
+    <div style="padding-left: var(--gutter); padding-right: var(--gutter); max-width: var(--max-width); margin: 0 auto;">
+      <div class="text-center" style="margin-bottom: var(--space-lg);">
+        <h2 class="font-extrabold leading-tight reveal" style="--i: 0; font-size: var(--text-display); letter-spacing: -0.02em; color: var(--gray-900);">
+          Everything you need.<br><span class="gradient-text">Nothing you don't.</span>
+        </h2>
+        <p class="mt-4 mx-auto reveal" style="--i: 1; font-size: var(--text-subhead); color: var(--gray-500); max-width: var(--max-width-text);">
+          Powerful features designed around your Apple Watch &#8212; the most natural way to track nutrition.
+        </p>
+      </div>
+      <div class="bento-grid">
+        <!-- Apple Watch App — spans 2 cols -->
+        <div class="bento-card card-spring reveal" style="--i: 1; grid-column: span 2;">
+          <div class="flex flex-col md:flex-row items-start gap-6">
+            <div class="flex-shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center" style="background: linear-gradient(135deg, var(--qubis-blue), var(--qubis-green));">
+              <i data-lucide="watch" class="text-white" style="width: 22px; height: 22px;"></i>
+            </div>
+            <div class="flex-1">
+              <h3 class="font-bold" style="font-size: var(--text-heading); color: var(--gray-900);">Apple Watch App</h3>
+              <p class="mt-3 leading-relaxed" style="font-size: var(--text-body); color: var(--gray-500);">Log calories from your wrist. No phone required. Quick-log meals in seconds with our watch-native interface.</p>
+              <div class="mt-6 rounded-2xl overflow-hidden" style="max-width: clamp(280px, 40vw, 400px);">
+                <img src="assets/IMG_8548.jpeg" alt="Apple Watch App" loading="lazy" class="w-full object-cover" style="height: clamp(160px, 25vw, 260px);">
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Apple Health Sync — spans 2 rows -->
+        <div class="bento-card card-spring reveal" style="--i: 2; grid-row: span 2;">
+          <div class="flex flex-col h-full">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: #E8F2FF;">
+                <i data-lucide="heart" class="text-blue-500" style="width: 20px; height: 20px;"></i>
+              </div>
+              <span class="font-semibold" style="font-size: var(--text-subhead); color: var(--gray-900);">Apple Health Sync</span>
+            </div>
+            <p class="leading-relaxed" style="font-size: var(--text-body); color: var(--gray-500);">Bidirectional sync &#8212; your data flows both ways. Qubis reads your activity, Health reads your nutrition.</p>
+            <div class="mt-auto rounded-2xl overflow-hidden">
+              <img src="assets/IMG_8543.jpeg" alt="Apple Health" loading="lazy" class="w-full object-cover" style="height: clamp(200px, 30vw, 320px);">
+            </div>
+          </div>
+        </div>
+        <!-- iOS Widgets -->
+        <div class="bento-card card-spring reveal" style="--i: 3;">
+          <div class="flex items-start gap-3 mb-4">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: #E8F2FF;">
+              <i data-lucide="layout-grid" class="text-blue-500" style="width: 20px; height: 20px;"></i>
+            </div>
+            <div>
+              <span class="font-semibold" style="font-size: var(--text-subhead); color: var(--gray-900);">iOS Widgets</span>
+              <p class="mt-2 leading-relaxed" style="font-size: var(--text-small); color: var(--gray-500);">Daily stats at a glance. Small, medium, and large widgets for your home screen.</p>
+            </div>
+          </div>
+          <div class="mt-4 rounded-xl overflow-hidden flex gap-2">
+            <img src="assets/widget-small.jpg" alt="Widget small" loading="lazy" class="rounded-xl widget-float-1" style="width: clamp(50px, 8vw, 80px); height: auto;">
+            <img src="assets/widget-small.jpg" alt="Widget medium" loading="lazy" class="rounded-xl widget-float-2" style="width: clamp(80px, 12vw, 120px); height: auto;">
+          </div>
+        </div>
+        <!-- Smart Food Logging -->
+        <div class="bento-card card-spring reveal" style="--i: 4;">
+          <div class="flex items-start gap-3 mb-4">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: #E8F2FF;">
+              <i data-lucide="search" class="text-blue-500" style="width: 20px; height: 20px;"></i>
+            </div>
+            <div>
+              <span class="font-semibold" style="font-size: var(--text-subhead); color: var(--gray-900);">Smart Food Logging</span>
+              <p class="mt-2 leading-relaxed" style="font-size: var(--text-small); color: var(--gray-500);">Search 500K+ foods. Barcode scan. Quick-add recent meals.</p>
+            </div>
+          </div>
+          <div class="mt-4 rounded-xl overflow-hidden">
+            <img src="assets/IMG_8550.jpeg" alt="Food Logging" loading="lazy" class="w-full object-cover" style="height: clamp(120px, 18vw, 180px);">
+          </div>
+        </div>
+        <!-- Macro Tracking — spans 2 cols -->
+        <div class="bento-card card-spring reveal" style="--i: 5; grid-column: span 2;">
+          <div class="flex flex-col md:flex-row items-start gap-6">
+            <div class="flex-shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center" style="background: linear-gradient(135deg, #00E5A0, #00B87E);">
+              <i data-lucide="bar-chart-3" class="text-white" style="width: 22px; height: 22px;"></i>
+            </div>
+            <div class="flex-1">
+              <h3 class="font-bold" style="font-size: var(--text-heading); color: var(--gray-900);">Macro Tracking</h3>
+              <p class="mt-3 leading-relaxed" style="font-size: var(--text-body); color: var(--gray-500);">Protein, carbs, fat, and 30+ micronutrients. See your daily breakdown at a glance.</p>
+              <div class="mt-6 rounded-2xl overflow-hidden" style="max-width: clamp(280px, 40vw, 400px);">
+                <img src="assets/IMG_8547.jpeg" alt="Macro Tracking" loading="lazy" class="w-full object-cover" style="height: clamp(140px, 22vw, 220px);">
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Privacy First -->
+        <div class="bento-card card-spring reveal" style="--i: 6;">
+          <div class="flex items-start gap-3 mb-4">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: #E8F2FF;">
+              <i data-lucide="shield-check" class="text-blue-500" style="width: 20px; height: 20px;"></i>
+            </div>
+            <div>
+              <span class="font-semibold" style="font-size: var(--text-subhead); color: var(--gray-900);">Privacy First</span>
+              <p class="mt-2 leading-relaxed" style="font-size: var(--text-small); color: var(--gray-500);">No cloud. No accounts. Your data stays on device. Period.</p>
+            </div>
+          </div>
+          <div class="mt-4 flex gap-3 flex-wrap">
+            <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1" style="font-size: var(--text-caption); background: var(--gray-100); color: var(--gray-600);"><i data-lucide="check" style="width: 12px; height: 12px;"></i> No cloud</span>
+            <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1" style="font-size: var(--text-caption); background: var(--gray-100); color: var(--gray-600);";"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREENSHOT GALLERY -->
+  <section id="how-it-works" style="padding-top: var(--space-section); padding-bottom: var(--space-section); background: var(--gray-50); overflow: hidden;">
+    <div style="padding-left: var(--gutter); padding-right: var(--gutter); max-width: var(--max-width); margin: 0 auto;">
+      <div class="text-center" style="margin-bottom: var(--space-lg);">
+        <h2 class="font-extrabold leading-tight reveal" style="--i: 0; font-size: var(--text-display); letter-spacing: -0.02em; color: var(--gray-900);">A screen for every need.</h2>
+        <p class="mt-4 mx-auto reveal" style="--i: 1; font-size: var(--text-subhead); color: var(--gray-500); max-width: var(--max-width-text);">Thirteen beautifully designed screens, all crafted for clarity and speed.</p>
+      </div>
+    </div>
+    <div class="gallery-scroll reveal" id="gallery" style="--i: 2; padding-left: var(--gutter); padding-right: var(--gutter);">
+      <div class="gallery-item">
+        <div class="phone-frame mx-auto" style="max-width: clamp(220px, 28vw, 300px);">
+          <img src="assets/IMG_8542.jpeg" alt="Screenshot" loading="lazy">
+        </div>
+      </div>
+      <div class="gallery-item">
+        <div class="phone-frame mx-auto" style="max-width: clamp(220px, 28vw, 300px);">
+          <img src="assets/IMG_8543.jpeg" alt="Screenshot" loading="lazy">
+        </div>
+      </div>
+      <div class="gallery-item">
+        <div class="phone-frame mx-auto" style="max-width: clamp(220px, 28vw, 300px);">
+          <img src="assets/IMG_8544.jpeg" alt="Screenshot" loading="lazy">
+        </div>
+      </div>
+      <div class="gallery-item">
+        <div class="phone-frame mx-auto" style="max-width: clamp(220px, 28vw, 300px);">
+          <img src="assets/IMG_8545.jpeg" alt="Screenshot" loading="lazy">
+        </div>
+      </div>
+      <div class="gallery-item">
+        <div class="phone-frame mx-auto" style="max-width: clamp(220px, 28vw, 300px);">
+          <img src="assets/IMG_8546.jpeg" alt="Screenshot" loading="lazy">
+        </div>
+      </div>
+      <div class="gallery-item">
+        <div class="phone-frame mx-auto" style="max-width: clamp(220px, 28vw, 300px);">
+          <img src="assets/IMG_8547.jpeg" alt="Screenshot" loading="lazy">
+        </div>
+      </div>
+      <div class="gallery-item">
+        <div class="phone-frame mx-auto" style="max-width: clamp(220px, 28vw, 300px);">
+          <img src="assets/IMG_8548.jpeg" alt="Screenshot" loading="lazy">
+        </div>
+      </div>
+      <div class="gallery-item">
+        <div class="phone-frame mx-auto" style="max-width: clamp(220px, 28vw, 300px);">
+          <img src="assets/IMG_8549.jpeg" alt="Screenshot" loading="lazy">
+        </div>
+      </div>
+      <div class="gallery-item">
+        <div class="phone-frame mx-auto" style="max-width: clamp(220px, 28vw, 300px);">
+          <img src="assets/IMG_8550.jpeg" alt="Screenshot" loading="lazy">
+        </div>
+      </div>
+      <div class="gallery-item">
+        <div class="phone-frame mx-auto" style="max-width: clamp(220px, 28vw, 300px);">
+          <img src="assets/IMG_8551.jpeg" alt="Screenshot" loading="lazy">
+        </div>
+      </div>
+      <div class="gallery-item">
+        <div class="phone-frame mx-auto" style="max-width: clamp(220px, 28vw, 300px);">
+          <img src="assets/IMG_8552.jpeg" alt="Screenshot" loading="lazy">
+        </div>
+      </div>
+      <div class="gallery-item">
+        <div class="phone-frame mx-auto" style="max-width: clamp(220px, 28vw, 300px);">
+          <img src="assets/IMG_8553.jpeg" alt="Screenshot" loading="lazy">
+        </div>
+      </div>
+      <div class="gallery-item">
+        <div class="phone-frame mx-auto" style="max-width: clamp(220px, 28vw, 300px);">
+          <img src="assets/IMG_8554.jpeg" alt="Screenshot" loading="lazy">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WATCH + WIDGETS SHOWCASE -->
+  <section style="padding-top: var(--space-section); padding-bottom: var(--space-section);">
+    <div style="padding-left: var(--gutter); padding-right: var(--gutter); max-width: var(--max-width); margin: 0 auto;">
+      <div class="grid lg:grid-cols-2 items-center" style="gap: var(--gutter);">
+        <div class="reveal" style="--i: 0;">
+          <div class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 mb-6" style="background: linear-gradient(135deg, rgba(0,122,255,0.1), rgba(0,229,160,0.1)); border: 1px solid rgba(0,122,255,0.2);">
+            <i data-lucide="sparkles" style="width: 14px; height: 14px; color: var(--qubis-blue);"></i>
+            <span style="font-size: var(--text-caption); font-weight: 600; color: var(--qubis-blue);">watchOS Exclusive</span>
+          </div>
+          <h2 class="font-extrabold leading-tight" style="font-size: var(--text-display); letter-spacing: -0.02em; color: var(--gray-900);">Built for the screen<br>on your wrist.</h2>
+          <p class="mt-4 leading-relaxed" style="font-size: var(--text-body); color: var(--gray-500); max-width: 480px;">Qubis was designed from the ground up for watchOS. Every tap is intentional. Every screen is optimized for at-a-glance reading while moving.</p>
+          <div class="flex flex-col gap-4 mt-8">
+            <div class="flex items-start gap-3">
+              <div class="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5" style="background: var(--qubis-green);"><i data-lucide="check" style="width: 14px; height: 14px; color: white;"></i></div>
+              <p style="font-size: var(--text-small); color: var(--gray-600);">Complication support for your watch face</p>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5" style="background: var(--qubis-green);"><i data-lucide="check" style="width: 14px; height: 14px; color: white;"></i></div>
+              <p style="font-size: var(--text-small); color: var(--gray-600);">Haptic feedback on every action</p>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5" style="background: var(--qubis-green);"><i data-lucide="check" style="width: 14px; height: 14px; color: white;"></i></div>
+              <p style="font-size: var(--text-small); color: var(--gray-600);">Siri integration for voice logging</p>
+            </div>
+          </div>
+        </div>
+        <div class="reveal flex justify-center" style="--i: 1; position: relative;">
+          <div style="position: relative;">
+            <div style="position: absolute; top: -20px; right: -20px; z-index: 10;">
+              <img src="assets/widget-small.jpg" alt="Widget" class="widget-float-2" style="width: clamp(80px, 12vw, 120px); height: auto; border-radius: 16px; box-shadow: 0 8px 32px rgba(0,0,0,0.15); border: 2px solid white;">
+            </div>
+            <div class="phone-frame watch-float" style="max-width: clamp(260px, 32vw, 380px);">
+              <img src="assets/watch-hero.png" alt="Apple Watch" loading="lazy" style="border-radius: clamp(20px, 3vw, 40px); width: 100%; height: auto;">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section style="padding-top: var(--space-section); padding-bottom: var(--space-section); background: var(--gray-50);">
+    <div style="padding-left: var(--gutter); padding-right: var(--gutter); max-width: var(--max-width); margin: 0 auto;">
+      <div class="text-center" style="margin-bottom: var(--space-lg);">
+        <h2 class="font-extrabold leading-tight reveal" style="--i: 0; font-size: var(--text-display); letter-spacing: -0.02em; color: var(--gray-900);">Real people. Real results.</h2>
+      </div>
+      <div class="grid md:grid-cols-3" style="gap: var(--gutter);">
+        <div class="testimonial-card reveal" style="--i: 1;">
+          <div class="flex gap-1 mb-3"><span style="color: #FFB800;">&#9733;</span><span style="color: #FFB800;">&#9733;</span><span style="color: #FFB800;">&#9733;</span><span style="color: #FFB800;">&#9733;</span><span style="color: #FFB800;">&#9733;</span></div>
+          <p class="leading-relaxed" style="font-size: var(--text-body); color: var(--gray-600);">"I log my breakfast on the train before I've even sat down. It sounds small but it changed everything about how I track."</p>
+          <div class="flex items-center gap-3 mt-6">
+            <img src="assets/avatar-sarah.png" alt="Sarah" class="rounded-full object-cover" style="width: 44px; height: 44px;">
+            <div>
+              <div class="font-semibold" style="font-size: var(--text-small); color: var(--gray-800);">Sarah M.</div>
+              <div style="font-size: var(--text-caption); color: var(--gray-400);">Fitness instructor, Portland</div>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card reveal" style="--i: 2;">
+          <div class="flex gap-1 mb-3"><span style="color: #FFB800;">&#9733;</span><span style="color: #FFB800;">&#9733;</span><span style="color: #FFB800;">&#9733;</span><span style="color: #FFB800;">&#9733;</span><span style="color: #FFB800;">&#9733;</span></div>
+          <p class="leading-relaxed" style="font-size: var(--text-body); color: var(--gray-600);">"Finally a calorie app that doesn't feel like a second job. The Health sync is seamless. I actually stick with it."</p>
+          <div class="flex items-center gap-3 mt-6">
+            <img src="assets/avatar-marcus.png" alt="Marcus" class="rounded-full object-cover" style="width: 44px; height: 44px;">
+            <div>
+              <div class="font-semibold" style="font-size: var(--text-small); color: var(--gray-800);">Marcus T.</div>
+              <div style="font-size: var(--text-caption); color: var(--gray-400);">Software engineer, Austin</div>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card reveal" style="--i: 3;">
+          <div class="flex gap-1 mb-3"><span style="color: #FFB800;">&#9733;</span><span style="color: #FFB800;">&#9733;</span><span style="color: #FFB800;">&#9733;</span><span style="color: #FFB800;">&#9733;</span><span style="color: #FFB800;">&#9733;</span></div>
+          <p class="leading-relaxed" style="font-size: var(--text-body); color: var(--gray-600);">"The macro tracking alone is worth it. I hit my protein goals every day now. Lost 12 lbs in 8 weeks without trying."</p>
+          <div class="flex items-center gap-3 mt-6">
+            <img src="assets/avatar-emma.png" alt="Emma" class="rounded-full object-cover" style="width: 44px; height: 44px;">
+            <div>
+              <div class="font-semibold" style="font-size: var(--text-small); color: var(--gray-800);">Emma L.</div>
+              <div style="font-size: var(--text-caption); color: var(--gray-400);">Registered dietitian, Chicago</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="pricing" style="padding-top: var(--space-section); padding-bottom: var(--space-section);">
+    <div style="padding-left: var(--gutter); padding-right: var(--gutter); max-width: var(--max-width); margin: 0 auto;">
+      <div class="text-center" style="margin-bottom: var(--space-lg);">
+        <h2 class="font-extrabold leading-tight reveal" style="--i: 0; font-size: var(--text-display); letter-spacing: -0.02em; color: var(--gray-900);">Simple pricing. No surprises.</h2>
+        <div class="flex items-center justify-center gap-4 mt-6 reveal" style="--i: 1;">
+          <span id="monthly-label" style="font-size: var(--text-small); font-weight: 500; color: var(--gray-500);">Monthly</span>
+          <div id="pricing-toggle" class="toggle-track active" onclick="togglePricing()"><div class="toggle-thumb"></div></div>
+          <span id="annual-label" style="font-size: var(--text-small); font-weight: 500; color: var(--qubis-green);">Annual <span class="rounded-full px-2 py-0.5 text-xs font-bold" style="background: rgba(0,229,160,0.15); color: var(--qubis-green);">SAVE 40%</span></span>
+        </div>
+      </div>
+      <div class="grid md:grid-cols-2 gap-var(--gutter)" style="gap: var(--gutter); max-width: min(900px, 95vw); margin-left: auto; margin-right: auto;">
+        <div class="pricing-card reveal" style="--i: 2;">
+          <h3 class="font-bold" style="font-size: var(--text-heading); color: var(--gray-800);">Free</h3>
+          <p style="font-size: var(--text-small); color: var(--gray-400); margin-top: 0.5rem;">For trying out Qubis</p>
+          <div class="font-extrabold mt-6" style="font-size: var(--text-display); color: var(--gray-900);">$0<span style="font-size: var(--text-body); font-weight: 400; color: var(--gray-400);"> / forever</span></div>
+          <a href="#" class="block text-center rounded-full font-semibold mt-6 py-4" style="font-size: var(--text-body); background: var(--gray-100); color: var(--gray-700);">Get Started Free</a>
+          <ul class="flex flex-col gap-3 mt-6">
+            <li class="flex items-center gap-2" style="font-size: var(--text-small); color: var(--gray-600);"><i data-lucide="check" style="width: 16px; height: 16px; color: var(--qubis-green);"></i> Apple Watch app</li>
+            <li class="flex items-center gap-2" style="font-size: var(--text-small); color: var(--gray-600);"><i data-lucide="check" style="width: 16px; height: 16px; color: var(--qubis-green);"></i> iOS widgets</li>
+            <li class="flex items-center gap-2" style="font-size: var(--text-small); color: var(--gray-600);"><i data-lucide="check" style="width: 16px; height: 16px; color: var(--qubis-green);"></i> Apple Health sync</li>
+            <li class="flex items-center gap-2" style="font-size: var(--text-small); color: var(--gray-600);"><i data-lucide="check" style="width: 16px; height: 16px; color: var(--qubis-green);"></i> 50 logs / month</li>
+          </ul>
+        </div>
+        <div class="pricing-card reveal" style="--i: 3; border: 2px solid var(--qubis-green);">
+          <div style="position: absolute; top: 16px; right: 16px; border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 700; background: var(--qubis-green); color: var(--gray-900);">MOST POPULAR</div>
+          <h3 class="font-bold" style="font-size: var(--text-heading); color: var(--gray-800);">Pro</h3>
+          <p style="font-size: var(--text-small); color: var(--gray-400); margin-top: 0.5rem;">For serious nutrition tracking</p>
+          <div class="mt-6" style="height: 64px; display: flex; align-items: baseline; gap: 0.25rem;">
+            <span class="font-extrabold" id="pro-price" style="font-size: var(--text-display); color: var(--gray-900);">$4.79</span>
+            <span id="pro-period" style="font-size: var(--text-body); font-weight: 400; color: var(--gray-400);">/ month</span>
+          </div>
+          <a href="#" class="block text-center rounded-full font-semibold mt-6 py-4" style="font-size: var(--text-body); background: var(--qubis-green); color: var(--gray-900);">Start 14-Day Free Trial</a>
+          <ul class="flex flex-col gap-3 mt-6">
+            <li class="flex items-center gap-2" style="font-size: var(--text-small); color: var(--gray-600);"><i data-lucide="check" style="width: 16px; height: 16px; color: var(--qubis-green);"></i> Everything in Free</li>
+            <li class="flex items-center gap-2" style="font-size: var(--text-small); color: var(--gray-600);"><i data-lucide="check" style="width: 16px; height: 16px; color: var(--qubis-green);"></i> Unlimited food logs</li>
+            <li class="flex items-center gap-2" style="font-size: var(--text-small); color: var(--gray-600);"><i data-lucide="check" style="width: 16px; height: 16px; color: var(--qubis-green);"></i> Barcode scanning</li>
+            <li class="flex items-center gap-2" style="font-size: var(--text-small); color: var(--gray-600);"><i data-lucide="check" style="width: 16px; height: 16px; color: var(--qubis-green);"></i> 500K+ food database</li>
+            <li class="flex items-center gap-2" style="font-size: var(--text-small); color: var(--gray-600);"><i data-lucide="check" style="width: 16px; height: 16px; color: var(--qubis-green);"></i> Macro goal setting</li>
+            <li class="flex items-center gap-2" style="font-size: var(--text-small); color: var(--gray-600);"><i data-lucide="check" style="width: 16px; height: 16px; color: var(--qubis-green);"></i> Data export</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section style="padding-top: var(--space-section); padding-bottom: var(--space-section); background: var(--gray-50);">
+    <div style="padding-left: var(--gutter); padding-right: var(--gutter); max-width: var(--max-width); margin: 0 auto;">
+      <div class="text-center" style="margin-bottom: var(--space-lg);">
+        <h2 class="font-extrabold leading-tight reveal" style="--i: 0; font-size: var(--text-display); letter-spacing: -0.02em; color: var(--gray-900);">Questions? We have answers.</h2>
+      </div>
+      <div class="max-w-2xl mx-auto">
+        <div class="faq-item reveal" style="--i: 1;" onclick="toggleFaq(this)">
+          <div class="faq-question"><span class="font-semibold" style="font-size: var(--text-body); color: var(--gray-800);">Does it work offline?</span><i data-lucide="plus" class="faq-icon" style="width: 20px; height: 20px; color: var(--gray-400);"></i></div>
+          <div class="faq-answer"><p class="pb-4" style="font-size: var(--text-body); color: var(--gray-500); line-height: 1.7;">Yes. Qubis works fully offline. Your data is stored on your device using Apple Health as the backbone. No internet required for logging or viewing your stats.</p></div>
+        </div>
+        <div class="faq-item reveal" style="--i: 2;" onclick="toggleFaq(this)">
+          <div class="faq-question"><span class="font-semibold" style="font-size: var(--text-body); color: var(--gray-800);">Is my health data private?</span><i data-lucide="plus" class="faq-icon" style="width: 20px; height: 20px; color: var(--gray-400);"></i></div>
+          <div class="faq-answer"><p class="pb-4" style="font-size: var(--text-body); color: var(--gray-500); line-height: 1.7;">Absolutely. Qubis uses Apple Health as its data layer. We never see your data. We have no servers storing your nutrition information. You own your data, period.</p></div>
+        </div>
+        <div class="faq-item reveal" style="--i: 3;" onclick="toggleFaq(this)">
+          <div class="faq-question"><span class="font-semibold" style="font-size: var(--text-body); color: var(--gray-800);">Which Apple Watch models are supported?</span><i data-lucide="plus" class="faq-icon" style="width: 20px; height: 20px; color: var(--gray-400);"></i></div>
+          <div class="faq-answer"><p class="pb-4" style="font-size: var(--text-body); color: var(--gray-500); line-height: 1.7;">Qubis requires watchOS 10+ and iOS 17+. This means Apple Watch Series 6 or later and iPhone 11 or later.</p></div>
+        </div>
+        <div class="faq-item reveal" style="--i: 4;" onclick="toggleFaq(this)">
+          <div class="faq-question"><span class="font-semibold" style="font-size: var(--text-body); color: var(--gray-800);">Can I cancel anytime?</span><i data-lucide="plus" class="faq-icon" style="width: 20px; height: 20px; color: var(--gray-400);"></i></div>
+          <div class="faq-answer"><p class="pb-4" style="font-size: var(--text-body); color: var(--gray-500); line-height: 1.7;">Yes. Cancel anytime from your App Store subscription settings. Your data remains accessible even after cancellation.</p></div>
+        </div>
+        <div class="faq-item reveal" style="--i: 5;" onclick="toggleFaq(this)">
+          <div class="faq-question"><span class="font-semibold" style="font-size: var(--text-body); color: var(--gray-800);">Does it integrate with MyFitnessPal?</span><i data-lucide="plus" class="faq-icon" style="width: 20px; height: 20px; color: var(--gray-400);"></i></div>
+          <div class="faq-answer"><p class="pb-4" style="font-size: var(--text-body); color: var(--gray-500); line-height: 1.7;">Qubis focuses exclusively on Apple ecosystem integration. Through Apple Health, you can export your data in standard formats (CSV, JSON) that can be imported into other platforms.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA + WAITLIST -->
+  <section class="section-dark" style="padding-top: var(--space-section); padding-bottom: var(--space-section);">
+    <div style="padding-left: var(--gutter); padding-right: var(--gutter); max-width: var(--max-width); margin: 0 auto; text-align: center;">
+      <div class="reveal" style="--i: 0;">
+        <h2 class="font-extrabold leading-tight" style="font-size: var(--text-display); letter-spacing: -0.02em; color: white;">Ready to eat smarter?</h2>
+        <p class="mt-4 mx-auto leading-relaxed" style="font-size: var(--text-subhead); color: rgba(255,255,255,0.65); max-width: var(--max-width-text);">Join the waitlist for exclusive early access pricing. Limited spots available at launch.</p>
+      </div>
+      <div class="reveal mt-10" style="--i: 1;">
+        <form id="waitlist-form"
+              action="https://formspree.io/f/xwvwbppd"
+              method="POST"
+              onsubmit="handleWaitlist(event)"
+              class="flex flex-col sm:flex-row gap-3 justify-center">
+          <input type="email" id="waitlist-email" name="email" placeholder="Enter your email" required class="waitlist-input">
+          <button type="submit" class="waitlist-btn">Join Waitlist</button>
+        </form>
+        <p id="waitlist-success" class="hidden mt-4 font-semibold" style="font-size: var(--text-body); color: var(--qubis-green);">&#127881; You're on the list! We'll be in touch before launch.</p>
+      </div>
+      <div class="reveal flex flex-wrap justify-center gap-6 mt-8" style="--i: 2;">
+        <div class="flex items-center gap-2" style="font-size: var(--text-small); color: rgba(255,255,255,0.5);"><i data-lucide="shield-check" style="width: 16px; height: 16px; color: var(--qubis-green);"></i> No spam, ever</div>
+        <div class="flex items-center gap-2" style="font-size: var(--text-small); color: rgba(255,255,255,0.5);"><i data-lucide="x-circle" style="width: 16px; height: 16px; color: var(--qubis-green);"></i> Unsubscribe anytime</div>
+        <div class="flex items-center gap-2" style="font-size: var(--text-small); color: rgba(255,255,255,0.5);"><i data-lucide="lock" style="width: 16px; height: 16px; color: var(--qubis-green);"></i> Your data stays private</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer style="background: var(--gray-900); padding: clamp(2rem, 4vw, 3rem) var(--gutter);">
+    <div style="max-width: var(--max-width); margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
+      <div class="flex items-center gap-3">
+        <img src="assets/logo.jpg" alt="Qubis" style="height: clamp(24px, 3vw, 32px); width: auto; border-radius: 6px;">
+        <span class="font-semibold" style="font-size: var(--text-small); color: rgba(255,255,255,0.7);">Qubis</span>
+      </div>
+      <p style="font-size: var(--text-caption); color: rgba(255,255,255,0.35);">&copy; 2026 Qubis. Made for Apple Watch.</p>
+    </div>
+  </footer>
+
+  <script>
+    lucide.createIcons();
+
+    document.getElementById('menu-toggle').addEventListener('click', function() {
+      document.getElementById('mobile-menu').classList.add('open');
+    });
+    document.getElementById('menu-close').addEventListener('click', function() {
+      document.getElementById('mobile-menu').classList.remove('open');
+    });
+    document.querySelectorAll('#mobile-menu a').forEach(function(a) {
+      a.addEventListener('click', function() { document.getElementById('mobile-menu').classList.remove('open'); });
+    });
+
+    var reveals = document.querySelectorAll('.reveal');
+    var observer = new IntersectionObserver(function(entries) {
+      entries.forEach(function(e) { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+    reveals.forEach(function(el) { observer.observe(el); });
+
+    window.addEventListener('scroll', function() {
+      document.querySelector('.nav-glass').classList.toggle('scrolled', window.scrollY > 20);
+    });
+
+    function toggleFaq(el) { el.classList.toggle('open'); }
+
+    var isAnnual = true;
+    function togglePricing() {
+      isAnnual = !isAnnual;
+      document.getElementById('pricing-toggle').classList.toggle('active', isAnnual);
+      document.getElementById('monthly-label').style.color = isAnnual ? 'var(--gray-500)' : 'var(--gray-800)';
+      document.getElementById('pro-price').textContent = isAnnual ? '$4.79' : '$7.99';
+    }
+    togglePricing();
+
+    function animateCounters() {
+      document.querySelectorAll('.counter[data-target]').forEach(function(el) {
+        var target = parseInt(el.dataset.target);
+        var suffix = el.dataset.suffix || '';
+        var duration = 2000;
+        var start = performance.now();
+        function step(now) {
+          var progress = Math.min((now - start) / duration, 1);
+          var eased = 1 - Math.pow(1 - progress, 4);
+          el.textContent = Math.floor(eased * target).toLocaleString() + suffix;
+          if (progress < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+    }
+    var counterObserver = new IntersectionObserver(function(entries) {
+      if (entries[0].isIntersecting) { animateCounters(); counterObserver.disconnect(); }
+    }, { threshold: 0.5 });
+    document.querySelectorAll('.counter[data-target]').forEach(function(el) { counterObserver.observe(el); });
+
+    async function handleWaitlist(e) {
+      e.preventDefault();
+      var email = document.getElementById('waitlist-email').value;
+
+      // 1. Try Formspree (primary)
+      var formId = 'xwvwbppd';
+      if (formId) {
+        try {
+          var resp = await fetch('https://formspree.io/f/' + formId, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ email: email, source: 'qubis-waitlist-v6' })
+          });
+          if (!resp.ok) console.warn('Formspree submit failed, using localStorage fallback');
+        } catch(err) {
+          console.warn('Formspree unreachable, using localStorage fallback:', err);
+        }
+      }
+
+      // 2. localStorage fallback (always keep — for demo/dev before Formspree is configured)
+      var list = JSON.parse(localStorage.getItem('qubis_waitlist_v6') || '[]');
+      if (list.indexOf(email) === -1) { list.push(email); localStorage.setItem('qubis_waitlist_v6', JSON.stringify(list)); }
+      console.log('Waitlist signup:', email, '| Total:', list.length);
+
+      document.getElementById('waitlist-form').style.display = 'none';
+      document.getElementById('waitlist-success').classList.remove('hidden');
+    }
+
+    var gallery = document.getElementById('gallery');
+    if (gallery) {
+      var isDown = false, startX = 0, scrollLeft = 0;
+      gallery.addEventListener('mousedown', function(e) { isDown = true; startX = e.pageX - gallery.offsetLeft; scrollLeft = gallery.scrollLeft; });
+      gallery.addEventListener('mouseleave', function() { isDown = false; });
+      gallery.addEventListener('mouseup', function() { isDown = false; });
+      gallery.addEventListener('mousemove', function(e) { if (!isDown) return; e.preventDefault(); gallery.scrollLeft = scrollLeft - (e.pageX - gallery.offsetLeft - startX); });
+    }
+  </script>
+</body>
+</html>
