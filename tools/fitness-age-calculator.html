@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>What's Your Fitness Age? | Qubis Free Tool</title>
+  <meta name="description" content="Calculate your fitness age in 60 seconds. See how your body really compares to your birth age. Share your result and challenge your friends." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:    #0A0F1E;
+      --navy2:   #111827;
+      --blue:     #00D4FF;
+      --blue-dim: #00A8CC;
+      --white:    #FFFFFF;
+      --gray:     #9CA3AF;
+      --green:    #10B981;
+      --amber:    #F59E0B;
+      --red:      #EF4444;
+      --card-bg:  #131B2E;
+      --border:   rgba(0, 212, 255, 0.15);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--navy);
+      color: var(--white);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: -40%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 700px;
+      height: 700px;
+      background: radial-gradient(circle, rgba(0,212,255,0.07) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header */
+    header {
+      padding: 24px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .logo-mark {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--blue), #0080AA);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 16px;
+      color: var(--navy);
+      letter-spacing: -0.5px;
+    }
+
+    .logo-text {
+      font-weight: 800;
+      font-size: 18px;
+      color: var(--white);
+      letter-spacing: -0.3px;
+    }
+
+    .logo-text span { color: var(--blue); }
+
+    .tool-badge {
+      background: rgba(0,212,255,0.1);
+      border: 1px solid rgba(0,212,255,0.25);
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 56px 0 48px;
+    }
+
+    .hero h1 {
+      font-size: clamp(36px, 8vw, 56px);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -1.5px;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 .accent { color: var(--blue); }
+
+    .hero .subtitle {
+      font-size: 17px;
+      color: var(--gray);
+      font-weight: 400;
+      line-height: 1.6;
+    }
+
+    .hero .timer-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 20px;
+      background: rgba(0,212,255,0.08);
+      border: 1px solid rgba(0,212,255,0.2);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 13px;
+      color: var(--blue);
+      font-weight: 500;
+    }
+
+    .timer-badge .dot {
+      width: 6px; height: 6px;
+      background: var(--blue);
+      border-radius: 50%;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    /* Card */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px 28px;
+      margin-bottom: 24px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title::before {
+      content: '';
+      width: 3px; height: 14px;
+      background: var(--blue);
+      border-radius: 2px;
+    }
+
+    /* Inputs */
+    .input-grid { display: grid; gap: 20px; }
+
+    .input-group { display: flex; flex-direction: column; gap: 7px; }
+
+    .input-group label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--white);
+    }
+
+    .input-group label .hint {
+      font-weight: 400;
+      color: var(--gray);
+      font-size: 12px;
+      margin-left: 4px;
+    }
+
+    .input-row { display: flex; gap: 10px; }
+
+    .input-row input[type="number"] {
+      flex: 1;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 16px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 700;
+      color: var(--white);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      -moz-appearance: textfield;
+      width: 100%;
+    }
+
+    .input-row input[type="number"]::-webkit-outer-spin-button,
+    .input-row input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+    }
+
+    .input-row input[type="number"]:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(0,212,255,0.12);
+    }
+
+    .input-row input[type="number"].input-error {
+      border-color: var(--red) !important;
+      box-shadow: 0 0 0 3px rgba(239,68,68,0.12) !important;
+    }
+
+    .unit-toggle {
+      display: flex;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .unit-toggle button {
+      background: none;
+      border: none;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      color: var(--gray);
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .unit-toggle button.active {
+      background: var(--blue);
+      color: var(--navy);
+    }
+
+    .error-msg {
+      font-size: 12px;
+      color: var(--red);
+      display: none;
+    }
+
+    /* Primary Button */
+    .btn-primary {
+      width: 100%;
+      padding: 18px;
+      background: linear-gradient(135deg, var(--blue) 0%, var(--blue-dim) 100%);
+      border: none;
+      border-radius: 14px;
+      font-family: 'Inter', sans-serif;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--navy);
+      cursor: pointer;
+      letter-spacing: -0.3px;
+      margin-top: 8px;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 4px 24px rgba(0,212,255,0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(0,212,255,0.4);
+    }
+
+    .btn-primary:active { transform: translateY(0); }
+
+    /* Result Screen */
+    #result-screen { display: none; text-align: center; }
+
+    .result-screen-visible #input-section { display: none; }
+    .result-screen-visible #result-screen { display: block; }
+    .result-screen-visible #science-section { display: none; }
+
+    .result-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 40px 28px;
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 400px; height: 240px;
+      background: radial-gradient(ellipse, rgba(0,212,255,0.1) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .result-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gray);
+      margin-bottom: 10px;
+    }
+
+    .result-number {
+      font-size: clamp(88px, 26vw, 130px);
+      font-weight: 900;
+      line-height: 0.88;
+      letter-spacing: -5px;
+      color: var(--blue);
+      margin-bottom: 8px;
+      text-shadow: 0 0 80px rgba(0,212,255,0.5);
+      position: relative;
+      z-index: 1;
+    }
+
+    .result-number .suffix {
+      font-size: 0.28em;
+      font-weight: 700;
+      letter-spacing: 0;
+      vertical-align: super;
+      color: var(--gray);
+      text-shadow: none;
+    }
+
+    .result-comparison {
+      font-size: 15px;
+      color: var(--gray);
+      font-weight: 500;
+      margin: 16px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .result-comparison .actual-age {
+      background: rgba(255,255,255,0.08);
+      border-radius: 8px;
+      padding: 4px 12px;
+      color: var(--white);
+      font-weight: 700;
+    }
+
+    .result-verdict {
+      font-size: clamp(20px, 5vw, 26px);
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      line-height: 1.2;
+      margin: 20px 0 28px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .result-verdict.younger { color: var(--green); }
+    .result-verdict.older   { color: var(--amber); }
+    .result-verdict.neutral { color: var(--white); }
+
+    /* Grade */
+    .grade-section { margin: 0 0 16px; }
+
+    .grade-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .grade-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gray);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .grade-badge {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 900;
+      border: 2px solid transparent;
+    }
+
+    .grade-badge.grade-a { background: rgba(16,185,129,0.15); border-color: var(--green); color: var(--green); }
+    .grade-badge.grade-b { background: rgba(0,212,255,0.15);  border-color: var(--blue);   color: var(--blue);  }
+    .grade-badge.grade-c { background: rgba(245,158,11,0.15); border-color: var(--amber); color: var(--amber); }
+    .grade-badge.grade-d { background: rgba(239,68,68,0.15);   border-color: var(--red);   color: var(--red);   }
+    .grade-badge.grade-f { background: rgba(239,68,68,0.08);   border-color: #7f1d1d;      color: #fca5a5;      }
+
+    .grade-breakdown {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .grade-stat {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 12px;
+      color: var(--gray);
+    }
+
+    .grade-stat strong { color: var(--white); }
+
+    /* Share Buttons */
+    .share-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-share {
+      flex: 1;
+      min-width: 120px;
+      padding: 14px 12px;
+      border-radius: 12px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.15s;
+      border: none;
+      text-decoration: none;
+    }
+
+    .btn-share:hover { transform: translateY(-2px); }
+    .btn-share:active { transform: translateY(0); }
+
+    .btn-share.twitter {
+      background: #1DA1F2;
+      color: white;
+      box-shadow: 0 4px 16px rgba(29,161,242,0.3);
+    }
+
+    .btn-share.whatsapp {
+      background: #25D366;
+      color: white;
+      box-shadow: 0 4px 16px rgba(37,211,102,0.3);
+    }
+
+    .btn-share.copy {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: var(--white);
+    }
+
+    .share-note {
+      font-size: 12px;
+      color: var(--gray);
+      margin-top: 10px;
+    }
+
+    .btn-ghost {
+      background: none;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 12px;
+      padding: 13px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--gray);
+      cursor: pointer;
+      width: 100%;
+      margin-top: 10px;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .btn-ghost:hover { border-color: rgba(255,255,255,0.3); color: var(--white); }
+
+    /* CTA Banner */
+    .cta-banner {
+      background: linear-gradient(135deg, rgba(0,212,255,0.1) 0%, rgba(0,160,204,0.06) 100%);
+      border: 1px solid rgba(0,212,255,0.2);
+      border-radius: 20px;
+      padding: 28px 24px;
+      margin: 24px 0;
+      text-align: center;
+    }
+
+    .cta-banner h3 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      margin-bottom: 8px;
+    }
+
+    .cta-banner p {
+      font-size: 14px;
+      color: var(--gray);
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    .cta-banner a {
+      display: inline-block;
+      padding: 13px 28px;
+      background: linear-gradient(135deg, var(--blue) 0%, var(--blue-dim) 100%);
+      border-radius: 12px;
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 15px;
+      text-decoration: none;
+      box-shadow: 0 4px 20px rgba(0,212,255,0.3);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .cta-banner a:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(0,212,255,0.4);
+    }
+
+    /* Science Section */
+    .science-section { padding: 40px 0 60px; }
+
+    .science-section h2 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      margin-bottom: 16px;
+    }
+
+    .science-grid { display: grid; gap: 16px; }
+
+    .science-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .science-card h4 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--blue);
+      margin-bottom: 6px;
+    }
+
+    .science-card p {
+      font-size: 13px;
+      color: var(--gray);
+      line-height: 1.6;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding: 24px 0;
+      text-align: center;
+    }
+
+    footer p {
+      font-size: 12px;
+      color: rgba(255,255,255,0.25);
+    }
+
+    footer a { color: rgba(0,212,255,0.6); text-decoration: none; }
+
+    /* Animations */
+    @keyframes countUp {
+      from { opacity: 0; transform: translateY(24px) scale(0.9); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes gradeReveal {
+      0%   { transform: scale(0.4) rotate(-15deg); opacity: 0; }
+      60%  { transform: scale(1.15) rotate(4deg);  opacity: 1; }
+      100% { transform: scale(1) rotate(0deg);     opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-number.animate  { animation: countUp 0.8s cubic-bezier(0.16,1,0.3,1) forwards; }
+    .result-verdict.animate { animation: slideUp 0.6s 0.35s cubic-bezier(0.16,1,0.3,1) both; }
+    .grade-badge.animate    { animation: gradeReveal 0.6s 0.5s cubic-bezier(0.16,1,0.3,1) both; }
+    .result-comparison.animate { animation: slideUp 0.5s 0.2s cubic-bezier(0.16,1,0.3,1) both; }
+    .grade-breakdown.animate   { animation: slideUp 0.5s 0.65s cubic-bezier(0.16,1,0.3,1) both; }
+    .share-row.animate         { animation: slideUp 0.5s 0.7s cubic-bezier(0.16,1,0.3,1) both; }
+    .share-note.animate        { animation: slideUp 0.5s 0.75s cubic-bezier(0.16,1,0.3,1) both; }
+    .btn-ghost.animate         { animation: slideUp 0.5s 0.8s cubic-bezier(0.16,1,0.3,1) both; }
+
+    /* Mobile */
+    @media (max-width: 480px) {
+      .card { padding: 24px 20px; }
+      .result-card { padding: 32px 20px; }
+      .hero { padding: 40px 0 36px; }
+      .grade-badge { width: 54px; height: 54px; font-size: 22px; border-radius: 14px; }
+      .btn-share { min-width: 100px; font-size: 13px; }
+      .result-number { letter-spacing: -3px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Header -->
+  <header>
+    <a href="https://qubis.co" class="logo" target="_blank" rel="noopener">
+      <div class="logo-mark">Q</div>
+      <span class="logo-text">qu<span>bis</span></span>
+    </a>
+    <span class="tool-badge">Free Tool</span>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <h1>What's Your<br /><span class="accent">Fitness Age</span>?</h1>
+    <p class="subtitle">Calculate in 60 seconds.<br />Share if you dare.</p>
+    <div class="timer-badge">
+      <span class="dot"></span>
+      No account needed
+    </div>
+  </section>
+
+  <!-- Input Card -->
+  <div class="card" id="input-section">
+    <div class="card-title">Your Metrics</div>
+    <div class="input-grid">
+
+      <div class="input-group">
+        <label>Resting Heart Rate <span class="hint">bpm</span></label>
+        <div class="input-row">
+          <input type="number" id="rhr" placeholder="e.g. 65" min="30" max="140" inputmode="numeric" />
+        </div>
+        <span class="error-msg" id="rhr-err">Enter a resting heart rate between 30–140 bpm</span>
+      </div>
+
+      <div class="input-group">
+        <label>Recovery Heart Rate <span class="hint">bpm — measure 1 min after stopping activity</span></label>
+        <div class="input-row">
+          <input type="number" id="recovery-hr" placeholder="e.g. 90" min="30" max="180" inputmode="numeric" />
+        </div>
+        <span class="error-msg" id="recovery-err">Recovery HR must be higher than resting HR</span>
+      </div>
+
+      <div class="input-group">
+        <label>Waist Circumference</label>
+        <div class="input-row">
+          <input type="number" id="waist" placeholder="e.g. 34" min="15" max="80" step="0.1" inputmode="decimal" />
+          <div class="unit-toggle" id="waist-unit-toggle">
+            <button class="active" data-unit="in" onclick="toggleWaistUnit('in')">in</button>
+            <button data-unit="cm" onclick="toggleWaistUnit('cm')">cm</button>
+          </div>
+        </div>
+        <span class="error-msg" id="waist-err">Enter your waist measurement</span>
+      </div>
+
+      <div class="input-group">
+        <label>Your Age <span class="hint">years</span></label>
+        <div class="input-row">
+          <input type="number" id="age" placeholder="e.g. 34" min="16" max="100" inputmode="numeric" />
+        </div>
+        <span class="error-msg" id="age-err">Enter your age between 16–100</span>
+      </div>
+
+    </div>
+
+    <button class="btn-primary" id="calc-btn" onclick="calculate()">
+      &#9889; Calculate My Fitness Age
+    </button>
+  </div>
+
+  <!-- Result Screen -->
+  <div id="result-screen">
+
+    <div class="result-card">
+
+      <div class="result-label">Your Fitness Age Is</div>
+
+      <div class="result-number" id="fitness-age-num">--</div>
+
+      <div class="result-comparison" id="comparison-row">
+        vs. your actual age &nbsp;
+        <span class="actual-age" id="actual-age-display">--</span>
+      </div>
+
+      <div class="result-verdict" id="verdict-text"></div>
+
+      <div class="grade-section">
+        <div class="grade-row">
+          <span class="grade-label">Grade</span>
+          <div class="grade-badge" id="grade-badge">-</div>
+          <span class="grade-label" id="grade-name"></span>
+        </div>
+        <div class="grade-breakdown" id="grade-breakdown"></div>
+      </div>
+
+    </div>
+
+    <div class="share-row" id="share-row">
+      <a class="btn-share twitter" id="btn-twitter" href="#" target="_blank" rel="noopener">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.73-8.835L1.254 2.25H8.08l4.259 5.63zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        Share on X
+      </a>
+      <a class="btn-share whatsapp" id="btn-whatsapp" href="#" target="_blank" rel="noopener">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        WhatsApp
+      </a>
+      <button class="btn-share copy" id="btn-copy" onclick="copyToClipboard()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+        Copy
+      </button>
+    </div>
+    <p class="share-note" id="share-note">Tap a button to share your result</p>
+
+    <button class="btn-ghost" onclick="resetCalc()">&#8634; Try Again</button>
+
+    <!-- CTA Banner -->
+    <div class="cta-banner">
+      <h3>Want to actually lower your fitness age?</h3>
+      <p>Qubis builds your personalized plan in minutes — based on your real data, not generic advice.</p>
+      <a href="https://qubis.co" target="_blank" rel="noopener">Join the Waitlist &#8594;</a>
+    </div>
+
+  </div><!-- /result-screen -->
+
+  <!-- Science Section -->
+  <section class="science-section" id="science-section">
+    <h2>How We Calculate Your Fitness Age</h2>
+    <div class="science-grid">
+
+      <div class="science-card">
+        <h4>&#128147; Resting Heart Rate</h4>
+        <p>A lower resting heart rate typically indicates a stronger, more efficient heart. Elite athletes often have resting HRs in the 40s–50s. We use this as the single strongest predictor of cardiovascular fitness in our model.</p>
+      </div>
+
+      <div class="science-card">
+        <h4>&#128293; Heart Rate Recovery</h4>
+        <p>After exercise, a faster drop in heart rate signals better cardiac autonomic regulation. A drop of 30+ bpm in the first minute post-exercise is considered excellent. This is a proven marker of cardiovascular health.</p>
+      </div>
+
+      <div class="science-card">
+        <h4>&#128207; Waist Circumference</h4>
+        <p>Visceral fat — the fat around your organs — is one of the strongest predictors of metabolic health and chronic disease risk. Waist circumference is a better health indicator than BMI for fitness-focused individuals.</p>
+      </div>
+
+      <div class="science-card">
+        <h4>&#128202; The Formula</h4>
+        <p>Fitness Age = Actual Age + RHR adjustment + Recovery adjustment + Waist adjustment. Each metric is weighted based on population-level health research. The result is clamped between 16 and 80 to stay in a realistic range.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2026 <a href="https://qubis.co" target="_blank">Qubis</a> &middot; Built to help you move smarter</p>
+  </footer>
+
+</div><!-- /container -->
+
+<script>
+  // ── State ──
+  let waistUnit = 'in';
+  let lastResult = {};
+
+  // ── Waist unit toggle ──
+  function toggleWaistUnit(unit) {
+    waistUnit = unit;
+    var buttons = document.querySelectorAll('#waist-unit-toggle button');
+    buttons.forEach(function(b) {
+      b.classList.toggle('active', b.dataset.unit === unit);
+    });
+    var w = document.getElementById('waist');
+    if (unit === 'cm') {
+      w.placeholder = 'e.g. 86';
+      w.min = 38;
+      w.max = 200;
+    } else {
+      w.placeholder = 'e.g. 34';
+      w.min = 15;
+      w.max = 80;
+    }
+  }
+
+  // ── Validation ──
+  function getVals() {
+    return {
+      rhr:       parseFloat(document.getElementById('rhr').value),
+      recovery:  parseFloat(document.getElementById('recovery-hr').value),
+      waist:     parseFloat(document.getElementById('waist').value),
+      age:       parseFloat(document.getElementById('age').value),
+    };
+  }
+
+  function clearErrors() {
+    ['rhr', 'recovery-hr', 'waist', 'age'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.classList.remove('input-error');
+    });
+    ['rhr-err', 'recovery-err', 'waist-err', 'age-err'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
+  }
+
+  function validate(v) {
+    var ok = true;
+    var rhrEl = document.getElementById('rhr');
+    var recEl = document.getElementById('recovery-hr');
+    var wstEl = document.getElementById('waist');
+    var ageEl = document.getElementById('age');
+
+    if (isNaN(v.rhr) || v.rhr < 30 || v.rhr > 140) {
+      rhrEl.classList.add('input-error');
+      document.getElementById('rhr-err').style.display = 'block';
+      ok = false;
+    }
+    if (isNaN(v.recovery) || v.recovery < 30 || v.recovery > 180 || v.recovery <= v.rhr) {
+      recEl.classList.add('input-error');
+      document.getElementById('recovery-err').style.display = 'block';
+      ok = false;
+    }
+    var waistMin = waistUnit === 'cm' ? 38 : 15;
+    var waistMax = waistUnit === 'cm' ? 200 : 80;
+    if (isNaN(v.waist) || v.waist < waistMin || v.waist > waistMax) {
+      wstEl.classList.add('input-error');
+      document.getElementById('waist-err').style.display = 'block';
+      ok = false;
+    }
+    if (isNaN(v.age) || v.age < 16 || v.age > 100) {
+      ageEl.classList.add('input-error');
+      document.getElementById('age-err').style.display = 'block';
+      ok = false;
+    }
+    return ok;
+  }
+
+  // ── Count-up animation ──
+  function animateCount(el, target, suffix, duration) {
+    var start = 0;
+    var startTime = null;
+    function step(timestamp) {
+      if (!startTime) startTime = timestamp;
+      var progress = Math.min((timestamp - startTime) / duration, 1);
+      var eased = 1 - Math.pow(1 - progress, 3);
+      var current = Math.round(eased * (target - start) + start);
+      el.textContent = current + suffix;
+      if (progress < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  // ── Calculate ──
+  function calculate() {
+    clearErrors();
+    var v = getVals();
+    if (!validate(v)) return;
+
+    var age = v.age;
+    var rhr = v.rhr;
+    var recoveryDrop = v.recovery - v.rhr; // drop amount
+    var waist = v.waist;
+    if (waistUnit === 'cm') waist = waist / 2.54; // convert to inches for formula
+
+    // Fitness Age formula
+    var fitAge = age;
+
+    // Resting HR adjustment: < 60 = subtract up to 8, > 80 = add up to 5
+    if (rhr < 60) {
+      fitAge -= Math.round(((60 - rhr) / 30) * 8);
+    } else if (rhr > 80) {
+      fitAge += Math.round(((rhr - 80) / 20) * 5);
+    }
+
+    // Recovery: fast recovery (big drop = good) subtract 3 years
+    if (recoveryDrop >= 30) {
+      fitAge -= 3;
+    } else if (recoveryDrop >= 20) {
+      fitAge -= 1;
+    }
+
+    // Waist: < 32 subtract 2, > 40 add 3
+    if (waist < 32) {
+      fitAge -= 2;
+    } else if (waist > 40) {
+      fitAge += 3;
+    }
+
+    // Clamp
+    fitAge = Math.max(16, Math.min(80, fitAge));
+
+    // Store result
+    lastResult = { fitAge: fitAge, actualAge: age, rhr: rhr, waist: waist };
+
+    // Grade
+    var diff = age - fitAge; // positive = younger
+    var grade, gradeName, gradeClass;
+    if (diff >= 10)      { grade = 'A+'; gradeName = 'Exceptional'; gradeClass = 'grade-a'; }
+    else if (diff >= 6)  { grade = 'A';  gradeName = 'Excellent';   gradeClass = 'grade-a'; }
+    else if (diff >= 3)  { grade = 'B+'; gradeName = 'Great';        gradeClass = 'grade-b'; }
+    else if (diff >= 0)  { grade = 'B';  gradeName = 'Good';         gradeClass = 'grade-b'; }
+    else if (diff >= -3) { grade = 'C';  gradeName = 'Average';      gradeClass = 'grade-c'; }
+    else if (diff >= -7) { grade = 'D';  gradeName = 'Below Avg';   gradeClass = 'grade-d'; }
+    else                 { grade = 'F';  gradeName = 'Needs Work';  gradeClass = 'grade-f'; }
+
+    // Verdict
+    var verdictEl = document.getElementById('verdict-text');
+    var diffAbs = Math.abs(diff);
+    if (diff > 0) {
+      verdictEl.textContent = 'Your body is ' + diffAbs + ' year' + (diffAbs !== 1 ? 's' : '') + ' younger than you think.';
+      verdictEl.className = 'result-verdict younger';
+    } else if (diff < 0) {
+      verdictEl.textContent = 'Your body is ' + diffAbs + ' year' + (diffAbs !== 1 ? 's' : '') + ' older than it should be.';
+      verdictEl.className = 'result-verdict older';
+    } else {
+      verdictEl.textContent = 'Your fitness age matches your actual age.';
+      verdictEl.className = 'result-verdict neutral';
+    }
+
+    // Show result screen
+    document.body.classList.add('result-screen-visible');
+
+    // Reset animations
+    var numEl = document.getElementById('fitness-age-num');
+    var verdictEl2 = document.getElementById('verdict-text');
+    var gradeBadge = document.getElementById('grade-badge');
+    var comparisonEl = document.getElementById('comparison-row');
+    var breakdownEl = document.getElementById('grade-breakdown');
+    var shareRow = document.getElementById('share-row');
+    var shareNote = document.getElementById('share-note');
+    var btnGhost = document.querySelector('.btn-ghost');
+
+    [numEl, verdictEl2, gradeBadge, comparisonEl, breakdownEl, shareRow, shareNote, btnGhost].forEach(function(el) {
+      if (el) { el.classList.remove('animate'); void el.offsetWidth; el.classList.add('animate'); }
+    });
+
+    // Grade badge
+    gradeBadge.textContent = grade;
+    gradeBadge.className = 'grade-badge ' + gradeClass;
+    document.getElementById('grade-name').textContent = gradeName;
+
+    // Set actual age display
+    document.getElementById('actual-age-display').textContent = age;
+
+    // Count up animation
+    animateCount(numEl, fitAge, '', 900);
+
+    // Grade breakdown stats
+    var rhrStatus = rhr < 60 ? 'Excellent' : rhr < 70 ? 'Good' : rhr < 80 ? 'Average' : 'Needs work';
+    var recStatus = recoveryDrop >= 30 ? 'Excellent' : recoveryDrop >= 20 ? 'Good' : recoveryDrop >= 10 ? 'Average' : 'Needs work';
+    var waistIn = waistUnit === 'cm' ? (waist * 2.54).toFixed(0) + 'cm' : waist.toFixed(0) + 'in';
+    var waistStatus = waist < 32 ? 'Healthy' : waist < 38 ? 'Moderate' : 'Elevated risk';
+
+    breakdownEl.innerHTML =
+      '<div class="grade-stat"><strong>RHR</strong> ' + rhr + 'bpm — ' + rhrStatus + '</div>' +
+      '<div class="grade-stat"><strong>Recovery</strong> -' + Math.round(recoveryDrop) + 'bpm — ' + recStatus + '</div>' +
+      '<div class="grade-stat"><strong>Waist</strong> ' + waistIn + ' — ' + waistStatus + '</div>';
+
+    // Build share URLs
+    var shareText = 'My Fitness Age is ' + fitAge + '! \U0001F525 Take the test \u2192 qubis.co/tools/fitness-age-calculator (via @QubisApp)';
+    var tweetUrl = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText);
+    var waUrl = 'https://wa.me/?text=' + encodeURIComponent(shareText);
+    document.getElementById('btn-twitter').href = tweetUrl;
+    document.getElementById('btn-whatsapp').href = waUrl;
+
+    // Scroll to result
+    setTimeout(function() {
+      document.getElementById('result-screen').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  }
+
+  // ── Copy ──
+  function copyToClipboard() {
+    var text = 'My Fitness Age is ' + lastResult.fitAge + '! \U0001F525 Take the test \u2192 qubis.co/tools/fitness-age-calculator (via @QubisApp)';
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function() {
+        var btn = document.getElementById('btn-copy');
+        var orig = btn.innerHTML;
+        btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Copied!';
+        btn.style.background = 'rgba(16,185,129,0.15)';
+        btn.style.borderColor = 'rgba(16,185,129,0.4)';
+        btn.style.color = '#10B981';
+        setTimeout(function() {
+          btn.innerHTML = orig;
+          btn.style.background = '';
+          btn.style.borderColor = '';
+          btn.style.color = '';
+        }, 2000);
+      });
+    }
+  }
+
+  // ── Reset ──
+  function resetCalc() {
+    document.body.classList.remove('result-screen-visible');
+    document.getElementById('fitness-age-num').textContent = '--';
+    document.getElementById('fitness-age-num').classList.remove('animate');
+    clearErrors();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+
+</body>
+</html>

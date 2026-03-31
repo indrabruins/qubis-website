@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Training Split Recommender — Qubis</title>
+  <!--
+    API ENDPOINT NOTE:
+    Currently using https://uninfluenced-ariyah-invalidly.ngrok-free.dev/subscribe as placeholder.
+    TODO: Update to Railway production URL once Zac confirms.
+    Payload: { "email": "...", "source": "training-split-tool" }
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy: #0A0F1E;
+      --navy-light: #111827;
+      --blue: #00D4FF;
+      --blue-dim: rgba(0, 212, 255, 0.12);
+      --blue-glow: rgba(0, 212, 255, 0.3);
+      --white: #FFFFFF;
+      --gray-100: #F3F4F6;
+      --gray-300: #D1D5DB;
+      --gray-500: #6B7280;
+      --gray-600: #4B5563;
+      --green: #10B981;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--navy);
+      color: var(--white);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* ── Header ── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px;
+      border-bottom: 1px solid rgba(0, 212, 255, 0.1);
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--blue), #0080FF);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: var(--navy);
+    }
+    .logo-text {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--white);
+      letter-spacing: -0.5px;
+    }
+    .logo-text span { color: var(--blue); }
+    .header-badge {
+      background: var(--blue-dim);
+      border: 1px solid rgba(0, 212, 255, 0.3);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--blue);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    /* ── Main ── */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 16px;
+      position: relative;
+    }
+
+    /* ── Progress Bar ── */
+    .progress-wrap {
+      width: 100%;
+      max-width: 540px;
+      margin-bottom: 36px;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--gray-300);
+    }
+    .progress-label .step-count { color: var(--blue); font-weight: 700; }
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue), #0080FF);
+      border-radius: 4px;
+      transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 0 12px var(--blue-glow);
+    }
+
+    /* ── Card ── */
+    .card {
+      width: 100%;
+      max-width: 540px;
+      background: var(--navy-light);
+      border: 1px solid rgba(0, 212, 255, 0.12);
+      border-radius: 24px;
+      padding: 40px 36px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--blue), transparent);
+      opacity: 0.6;
+    }
+
+    /* ── Question Slide ── */
+    .quiz-container { width: 100%; }
+
+    .question-slide {
+      display: none;
+      animation: slideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .question-slide.active { display: block; }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(28px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .question-tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 14px;
+    }
+    .question-text {
+      font-size: clamp(20px, 5vw, 28px);
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 28px;
+      letter-spacing: -0.5px;
+    }
+
+    /* ── Option Buttons ── */
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .option-btn {
+      width: 100%;
+      padding: 15px 18px;
+      background: rgba(255,255,255,0.04);
+      border: 1.5px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      color: var(--gray-300);
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .option-btn:hover {
+      background: var(--blue-dim);
+      border-color: rgba(0, 212, 255, 0.5);
+      color: var(--white);
+      transform: translateY(-1px);
+    }
+    .option-btn.selected {
+      background: var(--blue-dim);
+      border-color: var(--blue);
+      color: var(--white);
+      box-shadow: 0 0 20px rgba(0, 212, 255, 0.15);
+    }
+    .option-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+      transition: background 0.2s;
+    }
+    .option-btn:hover .option-icon,
+    .option-btn.selected .option-icon {
+      background: rgba(0, 212, 255, 0.2);
+    }
+
+    /* ── Next / CTA Buttons ── */
+    .next-btn, .start-btn {
+      margin-top: 28px;
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--blue), #0080FF);
+      border: none;
+      border-radius: 14px;
+      color: var(--navy);
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 24px rgba(0, 212, 255, 0.25);
+    }
+    .next-btn:hover:not(:disabled), .start-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(0, 212, 255, 0.4);
+    }
+    .next-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; box-shadow: none; }
+    .next-btn .arrow { transition: transform 0.2s; }
+    .next-btn:hover:not(:disabled) .arrow { transform: translateX(4px); }
+
+    /* ── Back link ── */
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--gray-500);
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-family: 'Inter', sans-serif;
+      transition: color 0.2s;
+    }
+    .back-link:hover { color: var(--gray-300); }
+
+    /* ── Start Screen ── */
+    .start-screen { text-align: center; }
+    .start-screen .hero-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 16px;
+    }
+    .start-screen .hero-title {
+      font-size: clamp(26px, 7vw, 40px);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -1px;
+      margin-bottom: 16px;
+    }
+    .start-screen .hero-title span { color: var(--blue); }
+    .start-screen .hero-sub {
+      font-size: 15px;
+      color: var(--gray-500);
+      line-height: 1.65;
+      margin-bottom: 36px;
+      max-width: 400px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .start-btn {
+      display: inline-flex;
+      width: auto;
+      padding: 16px 40px;
+    }
+    .start-meta {
+      margin-top: 18px;
+      font-size: 12px;
+      color: var(--gray-600);
+    }
+    .start-meta span { color: var(--gray-500); }
+
+    /* ── Result Screen ── */
+    .result-screen { display: none; }
+    .result-screen.active { display: block; animation: slideIn 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+
+    .result-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--blue-dim);
+      border: 1px solid rgba(0, 212, 255, 0.3);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--blue);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    .result-badge .dot {
+      width: 6px; height: 6px;
+      background: var(--blue);
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .result-title {
+      font-size: clamp(24px, 6vw, 34px);
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      line-height: 1.15;
+      margin-bottom: 6px;
+    }
+    .result-title span { color: var(--blue); }
+    .result-subtitle {
+      font-size: 14px;
+      color: var(--gray-500);
+      margin-bottom: 24px;
+    }
+
+    .result-why {
+      background: rgba(0, 212, 255, 0.05);
+      border-left: 3px solid var(--blue);
+      border-radius: 0 12px 12px 0;
+      padding: 14px 16px;
+      margin-bottom: 24px;
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--gray-300);
+    }
+    .result-why strong { color: var(--white); }
+    .result-why-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 6px;
+    }
+
+    /* Schedule Grid */
+    .schedule-wrap { margin-bottom: 22px; }
+    .schedule-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--gray-500);
+      margin-bottom: 10px;
+    }
+    .schedule-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .schedule-item {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      padding: 11px 13px;
+    }
+    .schedule-day {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--gray-500);
+      margin-bottom: 3px;
+    }
+    .schedule-workout {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--white);
+    }
+
+    /* Principles */
+    .principles-wrap { margin-bottom: 22px; }
+    .principles-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--gray-500);
+      margin-bottom: 10px;
+    }
+    .principles-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .principle-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--gray-300);
+      line-height: 1.5;
+    }
+    .principle-item .check {
+      color: var(--blue);
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 2px;
+      font-size: 14px;
+    }
+
+    /* Pro Tip */
+    .pro-tip {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-bottom: 28px;
+    }
+    .pro-tip-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .pro-tip-text {
+      font-size: 13px;
+      color: var(--gray-300);
+      line-height: 1.6;
+    }
+
+    /* Divider */
+    .divider {
+      border: none;
+      border-top: 1px solid rgba(255,255,255,0.07);
+      margin: 24px 0;
+    }
+
+    /* ── Email Capture ── */
+    .email-cta-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .email-cta-sub {
+      font-size: 13px;
+      color: var(--gray-500);
+      margin-bottom: 16px;
+      line-height: 1.55;
+    }
+    .email-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .email-input {
+      width: 100%;
+      padding: 14px 16px;
+      background: rgba(255,255,255,0.05);
+      border: 1.5px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      color: var(--white);
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .email-input::placeholder { color: var(--gray-600); }
+    .email-input:focus { border-color: var(--blue); }
+    .email-submit {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--blue), #0080FF);
+      border: none;
+      border-radius: 12px;
+      color: var(--navy);
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 20px rgba(0, 212, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .email-submit:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 28px rgba(0, 212, 255, 0.4);
+    }
+    .email-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+    .email-privacy {
+      font-size: 11px;
+      color: var(--gray-600);
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    /* Success State */
+    .success-state { display: none; text-align: center; padding: 10px 0; }
+    .success-state.active { display: block; }
+    .success-icon {
+      width: 72px; height: 72px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 2px solid var(--green);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px;
+      animation: successPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes successPop {
+      from { transform: scale(0.4); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+    .success-icon svg polyline {
+      stroke-dasharray: 30;
+      stroke-dashoffset: 30;
+      animation: checkDraw 0.4s ease 0.3s forwards;
+    }
+    @keyframes checkDraw {
+      to { stroke-dashoffset: 0; }
+    }
+    .success-title {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .success-sub {
+      font-size: 14px;
+      color: var(--gray-500);
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+    .qubis-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      background: var(--blue-dim);
+      border: 1px solid rgba(0, 212, 255, 0.3);
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--blue);
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+    .qubis-cta:hover { background: rgba(0, 212, 255, 0.2); }
+
+    /* ── Footer ── */
+    .footer {
+      text-align: center;
+      padding: 20px;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      font-size: 12px;
+      color: var(--gray-600);
+    }
+    .footer a { color: var(--blue); text-decoration: none; }
+
+    /* ── Utilities ── */
+    .hidden { display: none !important; }
+
+    /* Spinner */
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid rgba(10,15,30,0.3);
+      border-top-color: var(--navy);
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Mobile */
+    @media (max-width: 480px) {
+      .card { padding: 28px 20px; border-radius: 20px; }
+      .schedule-grid { grid-template-columns: 1fr; }
+      .header-badge { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <a href="#" class="logo">
+      <div class="logo-icon">Q</div>
+      <span class="logo-text">Qub<span>is</span></span>
+    </a>
+    <span class="header-badge">Free Tool</span>
+  </header>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- Progress Bar -->
+    <div class="progress-wrap hidden" id="progressWrap">
+      <div class="progress-label">
+        <span>Question <span class="step-count" id="stepCount">1 / 4</span></span>
+        <span id="progressPct">25%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width:25%"></div>
+      </div>
+    </div>
+
+    <!-- Card -->
+    <div class="card">
+
+      <!-- START SCREEN -->
+      <div class="quiz-container" id="startScreen">
+        <div class="start-screen">
+          <div class="hero-eyebrow">Free Tool #3 of 5</div>
+          <h1 class="hero-title">Find Your Perfect<br><span>Training Split</span></h1>
+          <p class="hero-sub">Answer 4 quick questions and get a personalized training split recommendation — built around your schedule, goals, and experience.</p>
+          <button class="start-btn" onclick="startQuiz()">
+            Get My Recommendation
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+          <p class="start-meta"><span>4 questions</span> &nbsp;·&nbsp; <span>60 seconds</span> &nbsp;·&nbsp; <span>100% free</span></p>
+        </div>
+      </div>
+
+      <!-- QUESTION SLIDES -->
+      <div class="quiz-container hidden" id="questionContainer">
+
+        <!-- Q1: Days per week -->
+        <div class="question-slide" id="q1">
+          <div class="question-tag">Question 1 of 4</div>
+          <h2 class="question-text">How many days per week can you realistically train?</h2>
+          <div class="options-grid">
+            <button class="option-btn" onclick="selectOpt('days',2,this)"><div class="option-icon">2</div><span>2 days — minimal time</span></button>
+            <button class="option-btn" onclick="selectOpt('days',3,this)"><div class="option-icon">3</div><span>3 days — balanced</span></button>
+            <button class="option-btn" onclick="selectOpt('days',4,this)"><div class="option-icon">4</div><span>4 days — committed</span></button>
+            <button class="option-btn" onclick="selectOpt('days',5,this)"><div class="option-icon">5</div><span>5 days — very dedicated</span></button>
+            <button class="option-btn" onclick="selectOpt('days',6,this)"><div class="option-icon">6</div><span>6 days — full send</span></button>
+          </div>
+          <button class="next-btn" id="q1next" disabled onclick="nextQuestion(1)">Continue <span class="arrow">→</span></button>
+        </div>
+
+        <!-- Q2: Goal -->
+        <div class="question-slide" id="q2">
+          <div class="question-tag">Question 2 of 4</div>
+          <h2 class="question-text">What's your main training goal?</h2>
+          <div class="options-grid">
+            <button class="option-btn" onclick="selectOpt('goal','strength',this)"><div class="option-icon">🏋️</div><span>Get Stronger</span></button>
+            <button class="option-btn" onclick="selectOpt('goal','muscle',this)"><div class="option-icon">💪</div><span>Build Muscle</span></button>
+            <button class="option-btn" onclick="selectOpt('goal','fatloss',this)"><div class="option-icon">🔥</div><span>Lose Fat</span></button>
+            <button class="option-btn" onclick="selectOpt('goal','general',this)"><div class="option-icon">⚡</div><span>General Fitness</span></button>
+          </div>
+          <button class="next-btn" id="q2next" disabled onclick="nextQuestion(2)">Continue <span class="arrow">→</span></button>
+          <button class="back-link" onclick="prevQuestion(2)">← Back</button>
+        </div>
+
+        <!-- Q3: Experience -->
+        <div class="question-slide" id="q3">
+          <div class="question-tag">Question 3 of 4</div>
+          <h2 class="question-text">What's your experience level?</h2>
+          <div class="options-grid">
+            <button class="option-btn" onclick="selectOpt('experience','beginner',this)"><div class="option-icon">🌱</div><span>Beginner — under 1 year</span></button>
+            <button class="option-btn" onclick="selectOpt('experience','intermediate',this)"><div class="option-icon">🔱</div><span>Intermediate — 1–3 years</span></button>
+            <button class="option-btn" onclick="selectOpt('experience','advanced',this)"><div class="option-icon">🔥</div><span>Advanced — 3+ years</span></button>
+          </div>
+          <button class="next-btn" id="q3next" disabled onclick="nextQuestion(3)">Continue <span class="arrow">→</span></button>
+          <button class="back-link" onclick="prevQuestion(3)">← Back</button>
+        </div>
+
+        <!-- Q4: Equipment -->
+        <div class="question-slide" id="q4">
+          <div class="question-tag">Question 4 of 4</div>
+          <h2 class="question-text">What equipment do you have access to?</h2>
+          <div class="options-grid">
+            <button class="option-btn" onclick="selectOpt('equipment','full',this)"><div class="option-icon">🏋️</div><span>Full Gym — racks, cables, machines</span></button>
+            <button class="option-btn" onclick="selectOpt('equipment','home',this)"><div class="option-icon">🏠</div><span>Home Gym — some equipment</span></button>
+            <button class="option-btn" onclick="selectOpt('equipment','bodyweight',this)"><div class="option-icon">🧍</div><span>Bodyweight Only</span></button>
+          </div>
+          <button class="next-btn" id="q4next" disabled onclick="showResult()">Get My Plan <span class="arrow">→</span></button>
+          <button class="back-link" onclick="prevQuestion(4)">← Back</button>
+        </div>
+
+      </div><!-- /questionContainer -->
+
+      <!-- RESULT SCREEN -->
+      <div class="result-screen" id="resultScreen">
+        <div class="result-badge"><div class="dot"></div> Your Personalized Plan</div>
+        <h2 class="result-title">Your Split: <span id="resultSplitName">—</span></h2>
+        <p class="result-subtitle" id="resultSubtitle">—</p>
+
+        <div class="result-why">
+          <div class="result-why-label">Why This Works For You</div>
+          <div id="resultWhy"></div>
+        </div>
+
+        <div class="schedule-wrap">
+          <div class="schedule-label">Your Weekly Framework</div>
+          <div class="schedule-grid" id="scheduleGrid"></div>
+        </div>
+
+        <div class="principles-wrap">
+          <div class="principles-label" id="principlesLabel">Key Training Principles</div>
+          <div class="principles-list" id="principlesList"></div>
+        </div>
+
+        <div class="pro-tip">
+          <div class="pro-tip-label">💡 Pro Tip</div>
+          <div class="pro-tip-text" id="proTipText"></div>
+        </div>
+
+        <hr class="divider">
+
+        <!-- Email Capture -->
+        <div id="emailSection">
+          <div class="email-cta-title">Want your full 8-week plan?</div>
+          <div class="email-cta-sub">We'll send your personalized split, rep ranges, rest periods, and progression guidelines — delivered to your inbox.</div>
+          <form class="email-form" id="emailForm" onsubmit="submitEmail(event)">
+            <input type="email" class="email-input" id="emailInput" placeholder="Enter your email address" required autocomplete="email">
+            <button type="submit" class="email-submit" id="emailSubmitBtn">
+              <span id="submitLabel">Send Me My Full Plan</span>
+              <div class="spinner hidden" id="submitSpinner"></div>
+            </button>
+            <p class="email-privacy">No spam. Unsubscribe anytime. We only email your plan.</p>
+          </form>
+        </div>
+
+        <!-- Success State -->
+        <div class="success-state" id="successState">
+          <div class="success-icon">
+            <svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="8 18 15 25 28 11" />
+            </svg>
+          </div>
+          <div class="success-title">Check your inbox! 🎉</div>
+          <div class="success-sub">Your personalized 8-week training plan is on its way. Should arrive in the next few minutes.</div>
+          <a href="#" class="qubis-cta">
+            <div style="width:22px;height:22px;background:linear-gradient(135deg,#00D4FF,#0080FF);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#0A0F1E;flex-shrink:0;">Q</div>
+            Join the Qubis Waitlist →
+          </a>
+        </div>
+      </div><!-- /resultScreen -->
+
+    </div><!-- /card -->
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <a href="#">Qubis</a> — AI-powered fitness, built for real results.<br>
+    Questions? Email <a href="mailto:hello@qubis.app">hello@qubis.app</a>
+  </footer>
+
+  <script>
+    // ── State ──
+    const answers = { days: null, goal: null, experience: null, equipment: null };
+
+    // ── Start Quiz ──
+    function startQuiz() {
+      document.getElementById('startScreen').classList.add('hidden');
+      document.getElementById('questionContainer').classList.remove('hidden');
+      document.getElementById('progressWrap').classList.remove('hidden');
+      showQuestion(1);
+    }
+
+    // ── Select Option ──
+    function selectOpt(field, value, btn) {
+      answers[field] = value;
+      // Deselect siblings
+      btn.closest('.options-grid').querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      // Enable next button
+      const map = { days: 1, goal: 2, experience: 3, equipment: 4 };
+      document.getElementById(`q${map[field]}next`).disabled = false;
+    }
+
+    // ── Navigation ──
+    function showQuestion(n) {
+      document.querySelectorAll('.question-slide').forEach(s => s.classList.remove('active'));
+      document.getElementById(`q${n}`).classList.add('active');
+      updateProgress(n);
+    }
+
+    function nextQuestion(n) {
+      document.getElementById(`q${n}`).classList.remove('active');
+      document.getElementById(`q${n+1}`).classList.add('active');
+      updateProgress(n + 1);
+    }
+
+    function prevQuestion(n) {
+      document.getElementById(`q${n}`).classList.remove('active');
+      document.getElementById(`q${n-1}`).classList.add('active');
+      updateProgress(n - 1);
+    }
+
+    function updateProgress(step) {
+      const pct = Math.round((step / 4) * 100);
+      document.getElementById('stepCount').textContent = `${step} / 4`;
+      document.getElementById('progressPct').textContent = `${pct}%`;
+      document.getElementById('progressFill').style.width = `${pct}%`;
+    }
+
+    // ── Result Logic ──
+    function getSplit(d, g, e, eq) {
+      // Returns { name, subtitle, why, schedule, principles, protip }
+      const goalLabel = { strength: 'strength', muscle: 'muscle gain', fatloss: 'fat loss', general: 'general fitness' };
+      const expLabel = { beginner: 'beginner', intermediate: 'intermediate', advanced: 'advanced' };
+
+      if (d === 2) {
+        return {
+          name: 'Full Body A/B',
+          subtitle: 'Optimal for 2 days — train everything twice a week',
+          why: `<strong>Full Body A/B</strong> is the gold standard for 2-day athletes. Training your full body in each session means every muscle group gets hit twice weekly — critical for growth and recovery when time is tight. Your <strong>${goalLabel[g]}</strong> focus stays sharp because compound movements are prioritized every single session.`,
+          schedule: [
+            { day: 'Monday', workout: 'Full Body A', detail: 'Push + Squat focus' },
+            { day: 'Thursday', workout: 'Full Body B', detail: 'Pull + Hinge focus' }
+          ],
+          principles: [
+            'Train each session to temporary exhaustion (RPE 7–8)',
+            'Prioritize compound lifts: squat, hinge, press, pull, carry',
+            'Rest 2–3 min on main lifts, 90 sec on accessories',
+            'Aim for 10–16 total working sets per session'
+          ],
+          protip: 'Even on 2 days, progressive overload drives results. Log every workout and add 1 rep or 2.5kg per week where possible.'
+        };
+      }
+
+      if (d === 3) {
+        if (e === 'beginner') {
+          return {
+            name: 'Full Body 3x/Week',
+            subtitle: 'Perfect for beginners — learn movements, build fundamentals',
+            why: `As a <strong>beginner</strong>, your body adapts incredibly fast to resistance training. A <strong>Full Body 3x per week</strong> program lets you practice the core movements — squat, hinge, press, pull — with high frequency so you nail technique early. This builds a foundation that will pay dividends for years. For your <strong>${goalLabel[g]}</strong> goal, this frequency and volume combination is proven to work fast.`,
+            schedule: [
+              { day: 'Monday', workout: 'Full Body', detail: 'Squat + Press + Row focus' },
+              { day: 'Wednesday', workout: 'Full Body', detail: 'Hinge + Press + Pull focus' },
+              { day: 'Friday', workout: 'Full Body', detail: 'Squat + Row + Carry focus' }
+            ],
+            principles: [
+              'Master the basics: squat depth, hip hinge, flat back on press',
+              'Start each session with the most neurologically demanding lift',
+              'Keep rest periods short (60–90 sec) to build conditioning',
+              'Aim for 2–3 working sets per main movement'
+            ],
+            protip: 'As a beginner, consistency beats intensity. Don\'t chase failure every set — aim for clean, controlled reps. Form first, load second.'
+          };
+        } else {
+          // 3 days + Intermediate/Advanced → Upper/Lower
+          return {
+            name: 'Upper / Lower Split',
+            subtitle: '3 days — balanced volume across all muscle groups',
+            why: `With 3 days available, an <strong>Upper/Lower Split</strong> gives you the ideal balance. It allows for sufficient recovery between sessions while hitting each muscle group with real training volume twice per week — the sweet spot for <strong>${expLabel[e]}</strong> trainees focused on <strong>${goalLabel[g]}</strong>. This split is a proven hypertrophy and strength builder.`,
+            schedule: [
+              { day: 'Monday', workout: 'Upper Body', detail: 'Bench + Row + Pull-ups' },
+              { day: 'Wednesday', workout: 'Lower Body', detail: 'Squat + RDL + Single-leg' },
+              { day: 'Friday', workout: 'Upper Body', detail: 'OHP + Lat Pulldown + Curl' }
+            ],
+            principles: [
+              'Train in the 6–12 rep range for hypertrophy, 1–5 for strength',
+              'Separate opposing muscle groups within sessions (bench ≠ row fatigue)',
+              '2–3 min rest on compounds, 60–90 sec on isolation',
+              'Track weekly volume (sets × reps × load) per muscle group'
+            ],
+            protip: 'For ' + goalLabel[g] + ', manage your weekly volume carefully. More isn\'t always more — deload every 4th week to allow supercompensation.'
+          };
+        }
+      }
+
+      if (d === 4) {
+        // Push/Pull/Legs 4-day variant (Mon-Thu) with rest Fri-Sun
+        return {
+          name: 'Push / Pull / Legs (4-Day)',
+          subtitle: '4 days — the classic hypertrophy & strength split',
+          why: `At 4 days, a <strong>Push/Pull/Legs split</strong> lets you hit each movement pattern twice per week with serious intensity. Each session has a clear focus, allowing you to load heavy, recover well, and accumulate serious volume. This is one of the most scientifically validated splits for <strong>${goalLabel[g]}</strong> at the <strong>${expLabel[e]}</strong> level.`,
+          schedule: [
+            { day: 'Monday', workout: 'Push A', detail: 'Bench + OHP + Lateral Raises' },
+            { day: 'Tuesday', workout: 'Pull A', detail: 'Deadlift + Rows + Face Pulls' },
+            { day: 'Thursday', workout: 'Legs A', detail: 'Squat + Leg Press + Calf Raise' },
+            { day: 'Friday', workout: 'Push B', detail: 'Incline DB Press + Triceps' }
+          ],
+          principles: [
+            'Push A/B, Pull A/B, Legs A/B — alternate each week for balance',
+            'Hit the harder lift first in each session (e.g. bench before shoulder press)',
+            'Use compound-to-isolation ordering: 70/30 volume split per session',
+            'Prioritize progressive overload on primary compound lifts'
+          ],
+          protip: 'On 4 days, don\'t add a 5th session just because you have energy. Extra sessions beyond recovery capacity cause plateau — prioritize quality over quantity.'
+        };
+      }
+
+      if (d === 5) {
+        return {
+          name: 'Push / Pull / Legs + Accessories',
+          subtitle: '5 days — maximum frequency, maximum volume',
+          why: `Five days is serious commitment. A <strong>5-day PPL</strong> lets you add accessory work to each session — targeting weak points, improving mobility, and accumulating more volume per muscle group. For your <strong>${goalLabel[g]}</strong> goal, this volume and frequency combination is a high-performance setup.`,
+          schedule: [
+            { day: 'Monday', workout: 'Push A', detail: 'Bench + OHP + Accessories' },
+            { day: 'Tuesday', workout: 'Pull A', detail: 'Deadlift + Rows + Biceps' },
+            { day: 'Wednesday', workout: 'Legs A', detail: 'Squat + Accessories' },
+            { day: 'Thursday', workout: 'Push B', detail: 'Incline Press + Lateral Raise + Triceps' },
+            { day: 'Friday', workout: 'Pull B', detail: 'Romanian Deadlift + Pull-ups + Rear Delt' }
+          ],
+          principles: [
+            'Use PPL A/B rotation — A sessions heavier, B sessions higher rep',
+            'Add 1–2 weak-point accessories per session based on your needs',
+            'Keep weekly hard sets per muscle group in the 10–20 range',
+            'Manage fatigue — if performance drops, reduce volume not intensity'
+          ],
+          protip: 'With 5 days, sleep and nutrition become even more critical. Aim for 8+ hours of sleep and 1.6–2.2g protein per kg bodyweight to fuel the recovery.'
+        };
+      }
+
+      // d === 6
+      return {
+        name: 'Body Part Split',
+        subtitle: '6 days — dedicated focus per muscle group',
+        why: `Six days allows you to train each muscle group with its own dedicated session — maximum loading potential, maximum recovery time between sessions per muscle, and high total weekly volume. This is the classic <strong>bodybuilder's split</strong>, ideal for <strong>${expLabel[e]}</strong> trainees serious about <strong>${goalLabel[g]}</strong>.`,
+        schedule: [
+          { day: 'Monday', workout: 'Chest', detail: 'Flat + Incline + Flyes' },
+          { day: 'Tuesday', workout: 'Back', detail: 'Vertical + Horizontal Pulls' },
+          { day: 'Wednesday', workout: 'Legs', detail: 'Quad + Hamstring focus' },
+          { day: 'Thursday', workout: 'Shoulders', detail: 'OHP + Lateral + Rear Delt' },
+          { day: 'Friday', workout: 'Arms', detail: 'Biceps + Triceps focus' },
+          { day: 'Saturday', workout: 'Core + Conditioning', detail: 'Carries + Planks + Cardio' }
+        ],
+        principles: [
+          'Hit each muscle group once per week with 12–20 total working sets',
+          'Use intensity techniques: drop sets, rest-pause, slow eccentrics on last set',
+          'Rotate weak-point emphasis every 4–6 weeks',
+          'Keep cardio light — it should support, not hinder, your lifting recovery'
+        ],
+        protip: 'On a body part split, one heavy set to failure per movement is often more effective than four sets of near-failure. Quality of stimulus over quantity of sets.'
+      };
+    }
+
+    // ── Show Result ──
+    function showResult() {
+      const { days, goal, experience, equipment } = answers;
+      const data = getSplit(days, goal, experience, equipment);
+
+      document.getElementById('questionContainer').classList.add('hidden');
+      document.getElementById('progressWrap').classList.add('hidden');
+
+      document.getElementById('resultSplitName').textContent = data.name;
+      document.getElementById('resultSubtitle').textContent = data.subtitle;
+      document.getElementById('resultWhy').innerHTML = data.why;
+      document.getElementById('proTipText').textContent = data.protip;
+
+      // Schedule
+      const grid = document.getElementById('scheduleGrid');
+      grid.innerHTML = data.schedule.map(item => `
+        <div class="schedule-item">
+          <div class="schedule-day">${item.day}</div>
+          <div class="schedule-workout">${item.workout}</div>
+          <div style="font-size:11px;color:var(--gray-600);margin-top:2px;">${item.detail}</div>
+        </div>
+      `).join('');
+
+      // Principles
+      document.getElementById('principlesList').innerHTML = data.principles.map(p => `
+        <div class="principle-item">
+          <span class="check">✓</span>
+          <span>${p}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('resultScreen').classList.add('active');
+      document.getElementById('emailSection').classList.remove('hidden');
+      document.getElementById('successState').classList.remove('active');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ── Email Submit ──
+    async function submitEmail(e) {
+      e.preventDefault();
+      const email = document.getElementById('emailInput').value.trim();
+      if (!email) return;
+
+      const btn = document.getElementById('emailSubmitBtn');
+      const spinner = document.getElementById('submitSpinner');
+      const label = document.getElementById('submitLabel');
+
+      btn.disabled = true;
+      spinner.classList.remove('hidden');
+      label.textContent = 'Sending...';
+
+      const payload = {
+        email: email,
+        source: 'training-split-tool'
+      };
+
+      try {
+        // NOTE: Update this URL to the Railway production URL once Zac confirms
+        // Current placeholder: https://uninfluenced-ariyah-invalidly.ngrok-free.dev/subscribe
+        const res = await fetch('https://uninfluenced-ariyah-invalidly.ngrok-free.dev/subscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+          showSuccess();
+        } else {
+          throw new Error(`Server responded with ${res.status}`);
+        }
+      } catch (err) {
+        // In dev mode (localhost not running), fall back to localStorage
+        console.warn('API call failed (dev mode?):', err.message);
+        try {
+          const existing = JSON.parse(localStorage.getItem('qubis_leads') || '[]');
+          existing.push(payload);
+          localStorage.setItem('qubis_leads', JSON.stringify(existing));
+        } catch (localErr) {
+          console.warn('localStorage also failed:', localErr);
+        }
+        showSuccess();
+      }
+    }
+
+    function showSuccess() {
+      document.getElementById('emailSection').classList.add('hidden');
+      document.getElementById('successState').classList.add('active');
+    }
+  </script>
+</body>
+</html>
