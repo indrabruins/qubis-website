@@ -6,7 +6,7 @@
   <title>Training Split Recommender — Qubis</title>
   <!--
     API ENDPOINT NOTE:
-    Currently using https://uninfluenced-ariyah-invalidly.ngrok-free.dev/subscribe as placeholder.
+    Currently using https://qubis-backend-production.up.railway.app/subscribe as placeholder.
     TODO: Update to Railway production URL once Zac confirms.
     Payload: { "email": "...", "source": "training-split-tool" }
   -->
@@ -1026,8 +1026,8 @@
 
       try {
         // NOTE: Update this URL to the Railway production URL once Zac confirms
-        // Current placeholder: https://uninfluenced-ariyah-invalidly.ngrok-free.dev/subscribe
-        const res = await fetch('https://uninfluenced-ariyah-invalidly.ngrok-free.dev/subscribe', {
+        // Current placeholder: https://qubis-backend-production.up.railway.app/subscribe
+        const res = await fetch('https://qubis-backend-production.up.railway.app/subscribe', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
